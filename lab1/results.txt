@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: lab1
+plugins: platformdirs-4.15.1, cov-7.1.0
+collecting ... collected 15 items
+
+test_delivery.py::test_delivery[TC01] PASSED                             [  6%]
+test_delivery.py::test_delivery[TC02] PASSED                             [ 13%]
+test_delivery.py::test_delivery[TC03] PASSED                             [ 20%]
+test_delivery.py::test_delivery[TC04] PASSED                             [ 26%]
+test_delivery.py::test_delivery[TC05] PASSED                             [ 33%]
+test_delivery.py::test_delivery[TC06] PASSED                             [ 40%]
+test_delivery.py::test_delivery[TC07] PASSED                             [ 46%]
+test_delivery.py::test_delivery[TC08] PASSED                             [ 53%]
+test_delivery.py::test_delivery[TC09] PASSED                             [ 60%]
+test_delivery.py::test_delivery[TC10] PASSED                             [ 66%]
+test_delivery.py::test_delivery[TC11] PASSED                             [ 73%]
+test_delivery.py::test_delivery[TC12] PASSED                             [ 80%]
+test_delivery.py::test_delivery[TC13] PASSED                             [ 86%]
+test_delivery.py::test_delivery[TC14] PASSED                             [ 93%]
+test_delivery.py::test_delivery[TC15] PASSED                             [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.10-final-0 _______________
+
+Name          Stmts   Miss Branch BrPart  Cover
+-----------------------------------------------
+delivery.py      15      0     12      0   100%
+-----------------------------------------------
+TOTAL            15      0     12      0   100%
+============================== 15 passed in 0.09s ==============================
