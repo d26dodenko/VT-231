@@ -1,0 +1,925 @@
+{
+  "info": {
+    "_postman_id": "0e6d3efe-c2a7-407a-b878-d01f09c57375",
+    "name": "LabAPI_Drobotenko",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59389342",
+    "_collection_link": "https://go.postman.co/collection/59389342-0e6d3efe-c2a7-407a-b878-d01f09c57375?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "New Folder",
+      "item": [
+        {
+          "name": "POST Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Ответ содержит токен\", function () {\n    const data = pm.response.json();\n    pm.expect(data.token).to.be.a(\"string\").and.not.empty;\n});\n\nif (pm.response.code === 200) {\n    const data = pm.response.json();\n\n    if (data.token) {\n        pm.environment.set(\"token\", data.token);\n    }\n}\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Получение токена авторизации для выполнения защищённых операций с бронированиями.\n\nВходные данные: логин admin и пароль password123 в формате JSON.\n\nОжидаемый результат: статус 200 OK, ответ содержит токен авторизации, который сохраняется в переменную окружения token."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Auth Invalid Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Ответ содержит причину отказа\", function () {\n    const data = pm.response.json();\n    pm.expect(data.reason).to.eql(\"Bad credentials\");\n});\n\npm.test(\"Токен не выдан\", function () {\n    const data = pm.response.json();\n    pm.expect(data).to.not.have.property(\"token\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"username\": \"admin\",\n  \"password\": \"wrongpassword\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Проверка авторизации с неверным паролем.\n\nВходные данные: существующий логин admin и неверный пароль wrongpassword.\n\nОжидаемый результат: авторизация отклоняется, токен не выдаётся. Для REST API обычно ожидается статус 401 Unauthorized, но фактический код Restful-Booker фиксируется отдельно."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New Folder",
+      "item": [
+        {
+          "name": "GET Bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Ответ содержит список бронирований\", function () {\n    const bookings = pm.response.json();\n    pm.expect(bookings).to.be.an(\"array\");\n    bookings.forEach(function (booking) {\n        pm.expect(booking).to.have.property(\"bookingid\");\n    });\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Получение списка идентификаторов существующих бронирований.\n\nВходные данные: запрос GET без обязательных параметров.\n\nОжидаемый результат: статус 200 OK, ответ содержит массив объектов с идентификаторами бронирований."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование создано\", function () {\n    const data = pm.response.json();\n\n    pm.expect(data.bookingid).to.be.a(\"number\");\n    pm.expect(data.booking.firstname).to.eql(\"Yaroslav\");\n    pm.expect(data.booking.lastname).to.eql(\"Drobotenko\");\n});\n\nif (pm.response.code === 200) {\n    const data = pm.response.json();\n\n    if (data.bookingid) {\n        pm.environment.set(\"bookingId\", data.bookingid);\n    }\n}\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 1500,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Создание нового бронирования в системе Restful-Booker.\n\nВходные данные: имя и фамилия клиента, стоимость, статус оплаты депозита, даты заезда и выезда, дополнительные пожелания.\n\nОжидаемый результат: статус 200 OK, создание бронирования и получение его идентификатора bookingid."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Booking By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Данные бронирования совпадают\", function () {\n    const booking = pm.response.json();\n\n    pm.expect(booking.firstname).to.eql(\"Yaroslav\");\n    pm.expect(booking.lastname).to.eql(\"Drobotenko\");\n    pm.expect(booking.totalprice).to.eql(1500);\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Получение информации о бронировании по его идентификатору.\n\nВходные данные: идентификатор bookingId, сохранённый после создания бронирования.\n\nОжидаемый результат: статус 200 OK, ответ содержит информацию о ранее созданном бронировании."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Данные обновлены\", function () {\n    const booking = pm.response.json();\n\n    pm.expect(booking.totalprice).to.eql(2000);\n    pm.expect(booking.depositpaid).to.eql(false);\n    pm.expect(booking.additionalneeds).to.eql(\"Dinner\");\n    pm.expect(booking.bookingdates.checkin).to.eql(\"2026-12-12\");\n    pm.expect(booking.bookingdates.checkout).to.eql(\"2026-12-18\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "\tapplication/json"
+              },
+              {
+                "key": "Accept",
+                "value": "\tapplication/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 2000,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-12\",\n    \"checkout\": \"2026-12-18\"\n  },\n  \"additionalneeds\": \"Dinner\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Полное обновление существующего бронирования по идентификатору.\n\nВходные данные: bookingId, токен авторизации и полный набор обновлённых данных бронирования.\n\nОжидаемый результат: статус 200 OK, сервер возвращает обновлённое бронирование с новыми значениями полей."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Изменены только нужные поля\", function () {\n    const booking = pm.response.json();\n\n    pm.expect(booking.totalprice).to.eql(2500);\n    pm.expect(booking.additionalneeds).to.eql(\"Lunch\");\n    pm.expect(booking.firstname).to.eql(\"Yaroslav\");\n    pm.expect(booking.lastname).to.eql(\"Drobotenko\");\n    pm.expect(booking.depositpaid).to.eql(false);\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "\ttoken={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"totalprice\": 2500,\n  \"additionalneeds\": \"Lunch\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Частичное обновление существующего бронирования.\n\nВходные данные: идентификатор бронирования, токен авторизации, новая стоимость и дополнительные пожелания.\n\nОжидаемый результат: статус 200 OK. Поля totalprice и additionalneeds обновляются, остальные данные бронирования остаются без изменений."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 201\", function () {\n    pm.response.to.have.status(201);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Сервер подтвердил удаление\", function () {\n    pm.expect(pm.response.text()).to.include(\"Created\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Удаление существующего бронирования по идентификатору.\n\nВходные данные: bookingId и токен авторизации.\n\nОжидаемый результат: статус 201 Created согласно документации Restful-Booker. После удаления бронирование должно быть недоступно для получения по ID."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Deleted Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 404\", function () {\n    pm.response.to.have.status(404);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не найдено\", function () {\n    pm.expect(pm.response.text()).to.include(\"Not Found\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Проверка отсутствия бронирования после удаления.\n\nВходные данные: идентификатор ранее удалённого бронирования.\n\nОжидаемый результат: статус 404 Not Found. Удалённое бронирование больше не доступно для получения по идентификатору."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 403\", function () {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Доступ запрещён\", function () {\n    pm.expect(pm.response.text()).to.include(\"Forbidden\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "\tapplication/json"
+              },
+              {
+                "key": "Accept",
+                "value": "\tapplication/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 3000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Проверка обновления бронирования без авторизации.\n\nВходные данные: идентификатор существующего бронирования и полный набор данных для обновления. Токен авторизации отсутствует.\n\nОжидаемый результат: сервер отклоняет запрос. По стандартной REST-практике ожидается 401 Unauthorized, фактический код ответа фиксируется отдельно."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 403\", function () {\n    pm.response.to.have.status(403);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Доступ запрещён\", function () {\n    pm.expect(pm.response.text()).to.eql(\"Forbidden\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token=invalid123"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 3000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Проверка обновления бронирования с некорректным токеном авторизации.\n\nВходные данные: идентификатор бронирования, полный набор данных для обновления и недействительный токен invalid123.\n\nОжидаемый результат: сервер отклоняет запрос и возвращает 403 Forbidden. Данные бронирования не изменяются."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Invalid Booking ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 404\", function () {\n    pm.response.to.have.status(404);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не найдено\", function () {\n    pm.expect(pm.response.text()).to.eql(\"Not Found\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "999999999"
+              ]
+            },
+            "description": "Проверка получения бронирования с несуществующим идентификатором.\n\nВходные данные: идентификатор 999999999.\n\nОжидаемый результат: статус 404 Not Found, поскольку бронирование с указанным идентификатором отсутствует."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalid JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 400\", function () {\n    pm.response.to.have.status(400);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Ответ не содержит созданного бронирования\", function () {\n    pm.expect(pm.response.text()).to.not.include('\"bookingid\"');\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 1500,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\",\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с некорректным JSON.\n\nВходные данные: JSON с лишней запятой после последнего поля.\n\nОжидаемый результат: сервер отклоняет запрос из-за ошибки синтаксиса. По правилам REST ожидается статус 400 Bad Request. Фактический статус фиксируется отдельно."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalid Price Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Бронирование создано\", function () {\n    const data = pm.response.json();\n    pm.expect(data.bookingid).to.be.a(\"number\");\n});\n\npm.test(\"Некорректная стоимость стала null\", function () {\n    const data = pm.response.json();\n    pm.expect(data.booking.totalprice).to.be.null;\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": \"abc\",\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с неправильным типом данных в поле totalprice.\n\nВходные данные: корректный JSON, в котором вместо числовой стоимости указана строка \"abc\".\n\nОжидаемый результат: сервер отклоняет запрос со статусом 400 Bad Request, поскольку стоимость должна быть числом. Фактический результат фиксируется после выполнения запроса."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Missing Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 500\", function () {\n    pm.response.to.have.status(500);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не создано\", function () {\n    pm.expect(pm.response.text()).to.not.include('\"bookingid\"');\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 1500\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования без обязательных полей.\n\nВходные данные: JSON с именем, фамилией и стоимостью, но без depositpaid и bookingdates.\n\nОжидаемый результат: сервер отклоняет запрос со статусом 400 Bad Request. Фактический результат определяется после выполнения запроса."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Zero Price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Стоимость равна нулю\", function () {\n    const data = pm.response.json();\n\n    pm.expect(data.bookingid).to.be.a(\"number\");\n    pm.expect(data.booking.totalprice).to.eql(0);\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 0,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с нулевой стоимостью.\n\nВходные данные: корректное бронирование со значением totalprice = 0.\n\nОжидаемый результат: сервер принимает числовое значение 0 и создаёт бронирование. Ожидается статус 200 OK и сохранение нулевой стоимости."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Negative Price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 400\", function () {\n    pm.response.to.have.status(400);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не создано\", function () {\n    const data = pm.response.text();\n    pm.expect(data).to.not.include('\"bookingid\"');\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": -100,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с отрицательной стоимостью.\n\nВходные данные: корректный JSON со значением totalprice = -100.\n\nОжидаемый результат: сервер отклоняет отрицательную стоимость со статусом 400 Bad Request. Фактический результат фиксируется после выполнения запроса."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Large Price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Большая стоимость сохранена\", function () {\n    const data = pm.response.json();\n\n    pm.expect(data.bookingid).to.be.a(\"number\");\n    pm.expect(data.booking.totalprice).to.eql(999999999);\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 999999999,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с очень большой стоимостью.\n\nВходные данные: корректный JSON со значением totalprice = 999999999.\n\nОжидаемый результат: при отсутствии установленного верхнего ограничения сервер принимает числовое значение и создаёт бронирование. Фактический результат фиксируется после выполнения запроса."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Empty Names",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 400\", function () {\n    pm.response.to.have.status(400);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не создано\", function () {\n    pm.expect(pm.response.text()).to.not.include('\"bookingid\"');\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"\",\n  \"lastname\": \"\",\n  \"totalprice\": 1500,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с пустыми значениями имени и фамилии.\n\nВходные данные: firstname и lastname содержат пустые строки.\n\nОжидаемый результат: сервер отклоняет запрос со статусом 400 Bad Request, поскольку имя и фамилия клиента не должны быть пустыми. Фактический результат фиксируется после выполнения запроса."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Long Name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\nconst booking = {\n    firstname: \"A\".repeat(1100),\n    lastname: \"Drobotenko\",\n    totalprice: 1500,\n    depositpaid: false,\n    bookingdates: {\n        checkin: \"2026-12-10\",\n        checkout: \"2026-12-15\"\n    },\n    additionalneeds: \"Breakfast\"\n};\n\npm.request.body.update(JSON.stringify(booking));\n"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 500\", function () {\n    pm.response.to.have.status(500);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Результат соответствует статусу\", function () {\n    if (pm.response.code === 200) {\n        const data = pm.response.json();\n        pm.expect(data.booking.firstname).to.have.lengthOf(1100);\n    } else {\n        pm.expect(pm.response.text()).to.not.include('\"bookingid\"');\n    }\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с очень длинным именем клиента.\n\nВходные данные: firstname содержит 1100 символов, остальные поля корректны.\n\nОжидаемый результат: сервер обрабатывает запрос без внутренней ошибки. При наличии ограничения длины должен вернуть ошибку валидации. Фактический результат фиксируется после выполнения запроса."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalid Date Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 400\", function () {\n    pm.response.to.have.status(400);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не создано\", function () {\n    pm.expect(pm.response.text()).to.not.include('\"bookingid\"');\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 1500,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-15\",\n    \"checkout\": \"2026-12-10\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с некорректным порядком дат.\n\nВходные данные: дата заезда 2026-12-15, дата выезда 2026-12-10.\n\nОжидаемый результат: сервер отклоняет запрос со статусом 400 Bad Request, поскольку дата выезда не может быть раньше даты заезда."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalid Date Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 400\", function () {\n    pm.response.to.have.status(400);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Бронирование не создано\", function () {\n    pm.expect(pm.response.text()).to.not.include('\"bookingid\"');\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\n{\n  \"firstname\": \"Yaroslav\",\n  \"lastname\": \"Drobotenko\",\n  \"totalprice\": 1500,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"not-a-date\",\n    \"checkout\": \"2026-12-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Проверка создания бронирования с некорректным форматом даты.\n\nВходные данные: поле checkin содержит значение not-a-date, остальные данные корректны.\n\nОжидаемый результат: сервер отклоняет запрос со статусом 400 Bad Request, поскольку дата заезда указана в неправильном формате."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New Folder",
+      "item": [
+        {
+          "name": "GET Ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\npm.test(\"Статус ответа 201\", function () {\n    pm.response.to.have.status(201);\n});\n\npm.test(\"Время ответа меньше 2000 мс\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Сервер отвечает\", function () {\n    pm.expect(pm.response.text()).to.eql(\"Created\");\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            },
+            "description": "Проверка работоспособности сервера Restful-Booker.\n\nВходные данные: GET-запрос без параметров и авторизации.\n\nОжидаемый результат: статус 201 Created, подтверждающий доступность сервера."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
