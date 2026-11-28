@@ -251,4 +251,4 @@ POST Auth → POST Booking → GET Booking By ID → PUT Booking → PATCH Booki
 
 `RestfulBooker.postman_environment.json` — окружение с переменными baseUrl, token и bookingId.
 
-Для
+Для повторного выполнения тестов необходимо импортировать оба JSON-файла в Postman, выбрать окружение RestfulBooker и запустить коллекцию через Collection Runner.
