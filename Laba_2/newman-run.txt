@@ -1,0 +1,222 @@
+newman
+
+LabAPI_Шевченко
+
+❏ Auth
+↳ A01 · Получить токен
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 770B, 2.9s]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Выдан непустой токен
+
+↳ A02 · Отклонить неверный пароль
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 771B, 629ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Bad credentials, токен отсутствует
+
+❏ Health
+↳ H01 · Проверить доступность
+  GET https://restful-booker.herokuapp.com/ping [201 Created, 747B, 158ms]
+  ✓  Ожидаемый HTTP-код 201
+  ✓  Ответ получен за 5 секунд
+  ✓  Текст Created
+
+❏ Booking
+↳ B01 · Создать бронь
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 977B, 230ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Положительный ID и все исходные поля
+
+↳ B02 · Найти бронь по фамилии
+  GET https://restful-booker.herokuapp.com/booking?lastname=Labe8b246f0-15e3-4a0d-8fe1-de853b6a0d25 [200 OK, 767B, 1144ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Список содержит созданный ID
+
+↳ B03 · Прочитать бронь
+  GET https://restful-booker.herokuapp.com/booking/4005 [200 OK, 952B, 288ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Поля совпадают с B01
+
+↳ B04 · Полностью обновить бронь
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 943B, 194ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Возвращены все переданные поля
+
+↳ B05 · Изменить питание
+  PATCH https://restful-booker.herokuapp.com/booking/4005 [200 OK, 940B, 177ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Изменено только питание
+
+↳ N01 · Изменение без токена
+  PATCH https://restful-booker.herokuapp.com/booking/4005 [403 Forbidden, 747B, 166ms]
+  ✓  Ожидаемый HTTP-код 403
+  ✓  Ответ получен за 5 секунд
+  ✓  Бронь отсутствует в ответе
+
+↳ N02 · Изменение с неверным токеном
+  PATCH https://restful-booker.herokuapp.com/booking/4005 [403 Forbidden, 747B, 269ms]
+  ✓  Ожидаемый HTTP-код 403
+  ✓  Ответ получен за 5 секунд
+  ✓  Бронь отсутствует в ответе
+
+↳ B06 · Проверить сохранённое состояние
+  GET https://restful-booker.herokuapp.com/booking/4005 [200 OK, 940B, 634ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Цена 600 и питание Dinner
+
+↳ N03 · Передать незакрытый JSON
+  POST https://restful-booker.herokuapp.com/booking [400 Bad Request, 760B, 156ms]
+  ✓  Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+  ✓  Бронь не возвращена
+
+↳ N04 · Нечисловая цена
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 952B, 159ms]
+  1. Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+  2. Некорректная бронь отклонена
+
+↳ N05 · Обязательное поле отсутствует
+  PUT https://restful-booker.herokuapp.com/booking/4005 [400 Bad Request, 756B, 670ms]
+  ✓  Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+  ✓  Некорректная бронь отклонена
+
+↳ G01 · Пустое имя
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 943B, 160ms]
+  3. Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+  4. Некорректная бронь отклонена
+
+↳ G02 · Длинное имя
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 1.95kB, 1520ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Значения сохранены в ответе
+
+↳ G03 · Бесплатная бронь
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 945B, 1050ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Значения сохранены в ответе
+
+↳ G04 · Отрицательная цена
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 946B, 154ms]
+  5. Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+  6. Некорректная бронь отклонена
+
+↳ G05 · Большая цена
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 954B, 158ms]
+  ✓  Ожидаемый HTTP-код 200
+  ✓  Ответ получен за 5 секунд
+  ✓  Значения сохранены в ответе
+
+↳ G06 · Выезд до заезда
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 955B, 802ms]
+  7. Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+  8. Некорректная бронь отклонена
+
+↳ G07 · Некалендарная дата
+  PUT https://restful-booker.herokuapp.com/booking/4005 [200 OK, 951B, 1533ms]
+  9. Ожидаемый HTTP-код 400
+  ✓  Ответ получен за 5 секунд
+ 10. Некорректная бронь отклонена
+
+↳ B07 · Удалить созданную бронь
+  DELETE https://restful-booker.herokuapp.com/booking/4005 [201 Created, 755B, 1280ms]
+  ✓  Ожидаемый HTTP-код 201
+  ✓  Ответ получен за 5 секунд
+  ✓  Текст Created
+
+↳ N06 · Запросить отсутствующую бронь
+  GET https://restful-booker.herokuapp.com/booking/4005 [404 Not Found, 751B, 1937ms]
+  ✓  Ожидаемый HTTP-код 404
+  ✓  Ответ получен за 5 секунд
+  ✓  Текст Not Found
+
+↳ N07 · Повторить удаление
+  DELETE https://restful-booker.herokuapp.com/booking/4005 [405 Method Not Allowed, 771B, 160ms]
+  ✓  Ожидаемый HTTP-код 405
+  ✓  Ответ получен за 5 секунд
+  ✓  Текст Method Not Allowed
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 24 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 24 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                 19 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                 72 │                 10 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 17s                                           │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 3.82kB (approx)                              │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 690ms [min: 154ms, max: 2.9s, s.d.: 708ms] │
+└───────────────────────────────────────────────────────────────────┘
+
+   #  failure         detail
+
+ 01.  AssertionError  Ожидаемый HTTP-код 400
+                      expected 200 to be one of [ 400 ]
+                      at assertion:0 in test-script
+                      inside "Booking / N04 · Нечисловая цена"
+
+ 02.  AssertionError  Некорректная бронь отклонена
+                      expected '{"firstname":"Anna","lastname":"Labe8…' not to match /"(?:firstname|bookingid)"\s*:/
+                      at assertion:2 in test-script
+                      inside "Booking / N04 · Нечисловая цена"
+
+ 03.  AssertionError  Ожидаемый HTTP-код 400
+                      expected 200 to be one of [ 400 ]
+                      at assertion:0 in test-script
+                      inside "Booking / G01 · Пустое имя"
+
+ 04.  AssertionError  Некорректная бронь отклонена
+                      expected '{"firstname":"","lastname":"Labe8b246…' not to match /"(?:firstname|bookingid)"\s*:/
+                      at assertion:2 in test-script
+                      inside "Booking / G01 · Пустое имя"
+
+ 05.  AssertionError  Ожидаемый HTTP-код 400
+                      expected 200 to be one of [ 400 ]
+                      at assertion:0 in test-script
+                      inside "Booking / G04 · Отрицательная цена"
+
+ 06.  AssertionError  Некорректная бронь отклонена
+                      expected '{"firstname":"Anna","lastname":"Labe8…' not to match /"(?:firstname|bookingid)"\s*:/
+                      at assertion:2 in test-script
+                      inside "Booking / G04 · Отрицательная цена"
+
+ 07.  AssertionError  Ожидаемый HTTP-код 400
+                      expected 200 to be one of [ 400 ]
+                      at assertion:0 in test-script
+                      inside "Booking / G06 · Выезд до заезда"
+
+ 08.  AssertionError  Некорректная бронь отклонена
+                      expected '{"firstname":"Anna","lastname":"Labe8…' not to match /"(?:firstname|bookingid)"\s*:/
+                      at assertion:2 in test-script
+                      inside "Booking / G06 · Выезд до заезда"
+
+ 09.  AssertionError  Ожидаемый HTTP-код 400
+                      expected 200 to be one of [ 400 ]
+                      at assertion:0 in test-script
+                      inside "Booking / G07 · Некалендарная дата"
+
+ 10.  AssertionError  Некорректная бронь отклонена
+                      expected '{"firstname":"Anna","lastname":"Labe8…' not to match /"(?:firstname|bookingid)"\s*:/
+                      at assertion:2 in test-script
+                      inside "Booking / G07 · Некалендарная дата"

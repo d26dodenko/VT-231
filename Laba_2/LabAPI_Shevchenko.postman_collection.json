@@ -1,0 +1,1123 @@
+{
+  "info": {
+    "name": "LabAPI_Шевченко",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "A01 · Получить токен",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth",
+            "description": "Цель — Получить токен. Входные данные — Учебная пара admin/password123. Ожидаю HTTP 200 и следующий результат: Выдан непустой токен.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('token');",
+                  "pm.environment.unset('bookingId');",
+                  "pm.collectionVariables.set('labName', pm.variables.replaceIn('Lab{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Выдан непустой токен\", () => { pm.expect(pm.response.json().token).to.be.a('string').and.not.empty; });",
+                  "if (pm.response.code === 200 && pm.response.json().token) pm.environment.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A02 · Отклонить неверный пароль",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth",
+            "description": "Цель — Отклонить неверный пароль. Входные данные — admin / incorrect. Ожидаю HTTP 200 и следующий результат: Bad credentials, токен отсутствует.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"incorrect\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Bad credentials, токен отсутствует\", () => { pm.expect(pm.response.json()).to.deep.equal({reason:'Bad credentials'}); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "H01 · Проверить доступность",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ping",
+            "description": "Цель — Проверить доступность. Входные данные — Без параметров. Ожидаю HTTP 201 и следующий результат: Текст Created."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 201\", () => { pm.expect(pm.response.code).to.be.oneOf([201]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Текст Created\", () => { pm.expect(pm.response.text()).to.equal(\"Created\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "B01 · Создать бронь",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "Цель — Создать бронь. Входные данные — Alina, уникальная фамилия, цена 450. Ожидаю HTTP 200 и следующий результат: Положительный ID и все исходные поля.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Alina\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Положительный ID и все исходные поля\", () => { const b=pm.response.json(); pm.expect(b.bookingid).to.be.a('number').and.above(0); pm.expect(b.booking).to.deep.equal(JSON.parse(pm.variables.replaceIn(pm.request.body.raw))); });",
+                  "if (pm.response.code === 200 && Number.isInteger(pm.response.json().bookingid)) pm.environment.set('bookingId', String(pm.response.json().bookingid));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B02 · Найти бронь по фамилии",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking?lastname={{labName}}",
+            "description": "Цель — Найти бронь по фамилии. Входные данные — Фильтр по уникальной фамилии. Ожидаю HTTP 200 и следующий результат: Список содержит созданный ID."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Список содержит созданный ID\", () => { pm.expect(pm.response.json().map(b=>b.bookingid)).to.include(Number(pm.environment.get('bookingId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B03 · Прочитать бронь",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Прочитать бронь. Входные данные — ID из B01. Ожидаю HTTP 200 и следующий результат: Поля совпадают с B01."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Поля совпадают с B01\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(\"{\\\"firstname\\\":\\\"Alina\\\",\\\"lastname\\\":\\\"{{labName}}\\\",\\\"totalprice\\\":450,\\\"depositpaid\\\":true,\\\"bookingdates\\\":{\\\"checkin\\\":\\\"2027-01-11\\\",\\\"checkout\\\":\\\"2027-01-15\\\"},\\\"additionalneeds\\\":\\\"Breakfast\\\"}\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B04 · Полностью обновить бронь",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Полностью обновить бронь. Входные данные — Токен, Anna, цена 600, полный объект. Ожидаю HTTP 200 и следующий результат: Возвращены все переданные поля.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 600,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Возвращены все переданные поля\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(pm.request.body.raw))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B05 · Изменить питание",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Изменить питание. Входные данные — Токен, additionalneeds=Dinner. Ожидаю HTTP 200 и следующий результат: Изменено только питание.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"additionalneeds\": \"Dinner\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Изменено только питание\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(\"{\\\"firstname\\\":\\\"Anna\\\",\\\"lastname\\\":\\\"{{labName}}\\\",\\\"totalprice\\\":600,\\\"depositpaid\\\":true,\\\"bookingdates\\\":{\\\"checkin\\\":\\\"2027-01-11\\\",\\\"checkout\\\":\\\"2027-01-15\\\"},\\\"additionalneeds\\\":\\\"Dinner\\\"}\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N01 · Изменение без токена",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Изменение без токена. Входные данные — Изменение без токена, цена 1. Ожидаю HTTP 403 и следующий результат: Бронь отсутствует в ответе.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalprice\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 403\", () => { pm.expect(pm.response.code).to.be.oneOf([403]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Бронь отсутствует в ответе\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N02 · Изменение с неверным токеном",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token=invalid"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Изменение с неверным токеном. Входные данные — Изменение с неверным токеном, цена 1. Ожидаю HTTP 403 и следующий результат: Бронь отсутствует в ответе.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalprice\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 403\", () => { pm.expect(pm.response.code).to.be.oneOf([403]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Бронь отсутствует в ответе\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B06 · Проверить сохранённое состояние",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Проверить сохранённое состояние. Входные данные — ID после B04, B05, N01 и N02. Ожидаю HTTP 200 и следующий результат: Цена 600 и питание Dinner."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Цена 600 и питание Dinner\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(\"{\\\"firstname\\\":\\\"Anna\\\",\\\"lastname\\\":\\\"{{labName}}\\\",\\\"totalprice\\\":600,\\\"depositpaid\\\":true,\\\"bookingdates\\\":{\\\"checkin\\\":\\\"2027-01-11\\\",\\\"checkout\\\":\\\"2027-01-15\\\"},\\\"additionalneeds\\\":\\\"Dinner\\\"}\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N03 · Передать незакрытый JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "Цель — Передать незакрытый JSON. Входные данные — Оборванный JSON. Ожидаю HTTP 400 и следующий результат: Бронь не возвращена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Бронь не возвращена\", () => { pm.expect(pm.response.text()).not.to.include('\"bookingid\"'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N04 · Нечисловая цена",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Нечисловая цена. Входные данные — {\"totalprice\":\"abc\"}. Ожидаю HTTP 400 и следующий результат: Некорректная бронь отклонена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": \"abc\",\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Некорректная бронь отклонена\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N05 · Обязательное поле отсутствует",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Обязательное поле отсутствует. Входные данные — Полный объект без firstname. Ожидаю HTTP 400 и следующий результат: Некорректная бронь отклонена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 600,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Некорректная бронь отклонена\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G01 · Пустое имя",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Пустое имя. Входные данные — {\"firstname\":\"\"}. Ожидаю HTTP 400 и следующий результат: Некорректная бронь отклонена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 600,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Некорректная бронь отклонена\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G02 · Длинное имя",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Длинное имя. Входные данные — firstname из 1001 буквы A. Ожидаю HTTP 200 и следующий результат: Значения сохранены в ответе.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 600,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Значения сохранены в ответе\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(pm.request.body.raw))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G03 · Бесплатная бронь",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Бесплатная бронь. Входные данные — {\"totalprice\":0}. Ожидаю HTTP 200 и следующий результат: Значения сохранены в ответе.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 0,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Значения сохранены в ответе\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(pm.request.body.raw))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G04 · Отрицательная цена",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Отрицательная цена. Входные данные — {\"totalprice\":-1}. Ожидаю HTTP 400 и следующий результат: Некорректная бронь отклонена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": -1,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Некорректная бронь отклонена\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G05 · Большая цена",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Большая цена. Входные данные — {\"totalprice\":1000000000}. Ожидаю HTTP 200 и следующий результат: Значения сохранены в ответе.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 1000000000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 200\", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Значения сохранены в ответе\", () => { pm.expect(pm.response.json()).to.deep.equal(JSON.parse(pm.variables.replaceIn(pm.request.body.raw))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G06 · Выезд до заезда",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Выезд до заезда. Входные данные — {\"bookingdates\":{\"checkin\":\"2027-01-11\",\"checkout\":\"2027-01-10\"}}. Ожидаю HTTP 400 и следующий результат: Некорректная бронь отклонена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 600,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-11\",\n    \"checkout\": \"2027-01-10\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Некорректная бронь отклонена\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G07 · Некалендарная дата",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Некалендарная дата. Входные данные — {\"bookingdates\":{\"checkin\":\"invalid\",\"checkout\":\"2027-01-15\"}}. Ожидаю HTTP 400 и следующий результат: Некорректная бронь отклонена.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Anna\",\n  \"lastname\": \"{{labName}}\",\n  \"totalprice\": 600,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"invalid\",\n    \"checkout\": \"2027-01-15\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 400\", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Некорректная бронь отклонена\", () => { pm.expect(pm.response.text()).not.to.match(/\"(?:firstname|bookingid)\"\\s*:/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B07 · Удалить созданную бронь",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Удалить созданную бронь. Входные данные — Токен, ID из B01. Ожидаю HTTP 201 и следующий результат: Текст Created."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 201\", () => { pm.expect(pm.response.code).to.be.oneOf([201]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Текст Created\", () => { pm.expect(pm.response.text()).to.equal(\"Created\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N06 · Запросить отсутствующую бронь",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Запросить отсутствующую бронь. Входные данные — ID после B07. Ожидаю HTTP 404 и следующий результат: Текст Not Found."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 404\", () => { pm.expect(pm.response.code).to.be.oneOf([404]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Текст Not Found\", () => { pm.expect(pm.response.text()).to.equal(\"Not Found\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N07 · Повторить удаление",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Цель — Повторить удаление. Входные данные — Токен, ID после B07. Ожидаю HTTP 405 и следующий результат: Текст Method Not Allowed."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookingId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ожидаемый HTTP-код 405\", () => { pm.expect(pm.response.code).to.be.oneOf([405]); });",
+                  "pm.test(\"Ответ получен за 5 секунд\", () => { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+                  "pm.test(\"Текст Method Not Allowed\", () => { pm.expect(pm.response.text()).to.equal(\"Method Not Allowed\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
