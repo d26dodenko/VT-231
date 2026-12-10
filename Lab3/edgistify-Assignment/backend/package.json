@@ -1,0 +1,29 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "main": "index.js",
+  "overrides": {
+    "jws": "^4.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:unit": "node --test --test-reporter=junit --test-reporter-destination=unit-junit.xml \"test/unit/*.test.cjs\"",
+    "test:coverage": "c8 node --test --test-reporter=junit --test-reporter-destination=backend-junit.xml \"test/**/*.test.cjs\"",
+    "seed:e2e": "node scripts/seed-e2e.cjs"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.10.0"
+  },
+  "devDependencies": {
+    "c8": "^12.0.0",
+    "supertest": "^7.3.2"
+  }
+}
