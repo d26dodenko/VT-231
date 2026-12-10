@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PROJ: Lab3/edgistify-Assignment
+
 jobs:
   unit-lint:
     runs-on: ubuntu-latest
@@ -15,15 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix backend
-      - run: npm ci --prefix frontend
-      - run: npm run lint --prefix frontend
-      - run: npm run test:unit --prefix backend
+      - run: npm ci --prefix ${{ env.PROJ }}/backend
+      - run: npm ci --prefix ${{ env.PROJ }}/frontend
+      - run: npm run lint --prefix ${{ env.PROJ }}/frontend
+      - run: npm run test:unit --prefix ${{ env.PROJ }}/backend
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: unit-report
-          path: backend/unit-junit.xml
+          path: Lab3/edgistify-Assignment/backend/unit-junit.xml
 
   security:
     runs-on: ubuntu-latest
@@ -36,9 +39,9 @@ jobs:
         shell: bash
         run: |
           status=0
-          npm audit --prefix backend --audit-level=critical --json \
+          npm audit --prefix Lab3/edgistify-Assignment/backend --audit-level=critical --json \
             > audit-backend.json || status=1
-          npm audit --prefix frontend --audit-level=critical --json \
+          npm audit --prefix Lab3/edgistify-Assignment/frontend --audit-level=critical --json \
             > audit-frontend.json || status=1
           exit "$status"
       - uses: actions/upload-artifact@v4
@@ -71,27 +74,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix backend
-      - run: npm ci --prefix frontend
+      - run: npm ci --prefix Lab3/edgistify-Assignment/backend
+      - run: npm ci --prefix Lab3/edgistify-Assignment/frontend
       - name: Integration tests and 80% coverage gate
-        run: npm run test:coverage --prefix backend
-      - run: npm run seed:e2e --prefix backend
+        run: npm run test:coverage --prefix Lab3/edgistify-Assignment/backend
+      - run: npm run seed:e2e --prefix Lab3/edgistify-Assignment/backend
       - name: Install Chromium
-        working-directory: frontend
+        working-directory: Lab3/edgistify-Assignment/frontend
         run: npx playwright install --with-deps chromium
       - name: Run E2E tests
-        working-directory: frontend
+        working-directory: Lab3/edgistify-Assignment/frontend
         run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-and-coverage-reports
           path: |
-            backend/backend-junit.xml
-            backend/coverage/
-            frontend/playwright-junit.xml
-            frontend/playwright-report/
-            frontend/test-results/
+            Lab3/edgistify-Assignment/backend/backend-junit.xml
+            Lab3/edgistify-Assignment/backend/coverage/
+            Lab3/edgistify-Assignment/frontend/playwright-junit.xml
+            Lab3/edgistify-Assignment/frontend/playwright-report/
+            Lab3/edgistify-Assignment/frontend/test-results/
 
   build:
     needs: [integration-e2e]
@@ -101,12 +104,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix frontend
-      - run: npm run build --prefix frontend
+      - run: npm ci --prefix Lab3/edgistify-Assignment/frontend
+      - run: npm run build --prefix Lab3/edgistify-Assignment/frontend
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-build
-          path: frontend/dist/
+          path: Lab3/edgistify-Assignment/frontend/dist/
           if-no-files-found: error
 
   quality-gate:
