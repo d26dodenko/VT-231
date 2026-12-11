@@ -53,7 +53,7 @@ def test_product_search(page):
     expect(catalog.heading_for("Мышь")).to_be_visible()
     catalog.search("клав")
     expect(catalog.heading_for("Клавиатура")).to_be_visible()
-    expect(catalog.heading_for("Мышь")).to_have_count(1)
+    expect(catalog.heading_for("Мышь")).to_have_count(0)
 
 
 def test_add_to_cart(page, signed_in):
