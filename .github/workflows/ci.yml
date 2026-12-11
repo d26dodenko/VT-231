@@ -161,6 +161,7 @@ jobs:
       BUILD_RESULT: ${{ needs.build.result }}
     steps:
       - name: Require success for every prerequisite
+        working-directory: .
         run: |
           printf 'unit-lint=%s security=%s integration=%s e2e=%s build=%s\n' \
             "$UNIT_RESULT" "$SECURITY_RESULT" "$INTEGRATION_RESULT" "$E2E_RESULT" "$BUILD_RESULT"
