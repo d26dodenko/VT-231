@@ -91,7 +91,7 @@ def test_order_persists_with_correct_total_and_clears_cart(client):
     }).status_code == 201
     result = client.post("/api/orders/place", headers=headers, json={"address": "Ленина, 10"})
     assert result.status_code == 201
-    assert result.json["total"] == 1
+    assert result.json["total"] == 318000
     assert result.json["products"][0]["price"] == 159000
     assert result.json["payment_status"] == result.json["order_status"] == "Pending"
     assert client.get("/api/orders/", headers=headers).json == [result.json]
