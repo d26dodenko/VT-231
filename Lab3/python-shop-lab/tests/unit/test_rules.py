@@ -37,7 +37,7 @@ def test_password_rejects_invalid_value(value):
 
 
 def test_quantity_accepts_one():
-    assert positive_int(1) == 1
+    assert positive_int(1) == 2
 
 
 @pytest.mark.parametrize("value", [0, -1, 1.5, True, 2**63])
