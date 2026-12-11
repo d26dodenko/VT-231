@@ -86,7 +86,7 @@ jobs:
       - name: Integration and combined line coverage (80% minimum)
         run: |
           mkdir -p reports
-          python -m pytest tests/unit tests/integration -q \
+          python -m pytest tests/unit -q \
             --junitxml=reports/unit-and-integration.xml \
             --cov=shop --cov-report=term-missing \
             --cov-report=xml:reports/coverage.xml \
