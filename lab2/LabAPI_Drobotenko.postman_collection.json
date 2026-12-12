@@ -8,7 +8,7 @@
   },
   "item": [
     {
-      "name": "New Folder",
+      "name": "Auth",
       "item": [
         {
           "name": "POST Auth",
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "name": "New Folder",
+      "name": "Booking",
       "item": [
         {
           "name": "GET Bookings",
@@ -888,7 +888,7 @@
       ]
     },
     {
-      "name": "New Folder",
+      "name": "Health",
       "item": [
         {
           "name": "GET Ping",
