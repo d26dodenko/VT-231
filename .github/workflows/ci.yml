@@ -42,16 +42,6 @@ jobs:
           pip install pytest pytest-playwright playwright
           playwright install --with-deps chromium
 
-      - name: Start app
-        timeout-minutes: 5
-        run: |
-          git clone https://github.com/Sajid788/edgistify-Assignment.git app
-          ls app
-          cd app/frontend
-          npm install
-          npm start &
-          npx wait-on http://localhost:3000 --timeout 60000
-
       - name: E2E
         timeout-minutes: 10
         working-directory: Laba_3

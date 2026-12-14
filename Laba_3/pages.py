@@ -2,35 +2,35 @@ class BasePage:
     def __init__(self, page):
         self.page = page
 
-    def open(self, url):
-        self.page.goto(url)
+    def open(self, path="/"):
+        self.page.goto(self.BASE + path)
 
 
 class ShopPages(BasePage):
-    # селекторы — поправь под реальный сайт через F12
-    NAME = "input[name='name']"
-    EMAIL = "input[name='email']"
-    PASSWORD = "input[name='password']"
-    SUBMIT = "button[type='submit']"
-    LOGOUT = "button.logout"
-    SEARCH = "input[placeholder*='Search']"
-    PRODUCT = ".product-card"
-    ADD_CART = ".product-card button"
-    CHECKOUT = "button.checkout"
-    ADDRESS = "input[name='address']"
-    PHONE = "input[name='phone']"
-    PLACE = "button.place-order"
-    SUCCESS = ".order-success"
+    BASE = "http://localhost:5173"
+    NAME = "#name"
+    EMAIL = "#email"
+    PASSWORD = "#password"
+    SUBMIT = "#submit"
+    LOGOUT = "#logout"
+    SEARCH = "#search"
+    PRODUCT = ".product"
+    ADD_CART = "#add-cart"
+    CHECKOUT = "#checkout"
+    ADDRESS = "#address"
+    PHONE = "#phone"
+    PLACE = "#place"
+    SUCCESS = "#success"
 
     def register(self, name, email, pwd):
-        self.page.goto("/register")
+        self.open("/register")
         self.page.fill(self.NAME, name)
         self.page.fill(self.EMAIL, email)
         self.page.fill(self.PASSWORD, pwd)
         self.page.click(self.SUBMIT)
 
     def login(self, email, pwd):
-        self.page.goto("/login")
+        self.open("/login")
         self.page.fill(self.EMAIL, email)
         self.page.fill(self.PASSWORD, pwd)
         self.page.click(self.SUBMIT)
@@ -46,7 +46,7 @@ class ShopPages(BasePage):
         self.page.click(self.ADD_CART)
 
     def checkout(self, addr, phone):
-        self.page.goto("/cart")
+        self.open("/cart")
         self.page.click(self.CHECKOUT)
         self.page.fill(self.ADDRESS, addr)
         self.page.fill(self.PHONE, phone)
