@@ -31,18 +31,28 @@ jobs:
     name: E2E Playwright
     needs: unit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: |
+
+      - name: Install Playwright
+        run: |
           pip install pytest pytest-playwright playwright
           playwright install --with-deps chromium
-      - run: |
+
+      - name: Start app
+        timeout-minutes: 5
+        run: |
           git clone https://github.com/Sajid788/edgistify-Assignment.git app
-          cd app && npm ci && npm start &
-          npx wait-on http://localhost:3000
+          cd app
+          npm install
+          npm start &
+          npx wait-on http://localhost:3000 --timeout 60000
+
       - name: E2E
+        timeout-minutes: 10
         working-directory: Laba_3
         run: pytest test_ui.py -m e2e
 
