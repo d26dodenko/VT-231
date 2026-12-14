@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, shevchenko_alina]
+  pull_request:
+
+jobs:
+  unit:
+    name: Lint + Unit + Coverage + Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pytest pytest-cov flake8 bandit
+      - name: Lint
+        run: flake8 Laba_1 Laba_3 --max-line-length=100 || true
+      - name: Unit + coverage gate 80%
+        working-directory: Laba_3
+        run: pytest test_unit.py -m unit --cov=../Laba_1 --cov-fail-under=80
+      - name: Bandit (critical fail)
+        run: bandit -r Laba_1 -lll
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: Laba_3/coverage.xml
+
+  e2e:
+    name: E2E Playwright
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          pip install pytest pytest-playwright playwright
+          playwright install --with-deps chromium
+      - run: |
+          git clone https://github.com/Sajid788/edgistify-Assignment.git app
+          cd app && npm ci && npm start &
+          npx wait-on http://localhost:3000
+      - name: E2E
+        working-directory: Laba_3
+        run: pytest test_ui.py -m e2e
+
+  release:
+    name: Release
+    needs: e2e
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "All gates passed — release allowed"
