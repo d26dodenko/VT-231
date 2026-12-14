@@ -46,7 +46,8 @@ jobs:
         timeout-minutes: 5
         run: |
           git clone https://github.com/Sajid788/edgistify-Assignment.git app
-          cd app
+          ls app
+          cd app/frontend
           npm install
           npm start &
           npx wait-on http://localhost:3000 --timeout 60000
