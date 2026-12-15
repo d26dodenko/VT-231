@@ -1,172 +1,366 @@
-# E-Commerce Platform
+# Лабораторная работа №3 — Автоматизация тестирования и CI/CD
 
-## Overview
-This is a full-stack e-commerce platform that allows users to register, log in, add products to their cart, and place orders. The application consists of:
-- A **frontend** built with React and TypeScript.
-- A **backend** built with Node.js, Express, and MongoDB.
-- JWT-based authentication and bcrypt for password hashing.
+[![Lab 3 CI](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml/badge.svg?branch=drobotenko_yaroslav%2Flab3)](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml)
 
-## Features
-### **User Authentication**
-- Register a new account with:
-  - Full Name
-  - Email Address (unique, validated)
-  - Password (hashed, minimum 8 characters)
-- Login with email and password.
-- JWT-based session management.
+**Тема:** Автоматизация тестирования пользовательского интерфейса и настройка CI/CD с блокирующими проверками качества.
 
-### **Cart Management**
-- Users can add products to their cart (authentication required).
-- Each cart item contains:
-  - Product ID
-  - Quantity (default: 1)
-  - User ID
-- Product availability is validated before adding.
+**Репозиторий:** https://github.com/d26dodenko/VT-231
 
-### **Order Placement**
-- Users can place orders with authentication.
-- An order includes:
-  - User ID
-  - List of products with quantity and price
-  - Total price
-  - Shipping address
-  - Payment status (`Pending`, `Paid`, `Failed`)
-  - Order status (`Pending`, `Processing`, `Shipped`, `Delivered`)
-- The cart is cleared after placing an order.
+**Рабочая ветка:** `drobotenko_yaroslav/lab3`
 
-## Installation & Setup
+## 1. Описание проекта
 
-### Clone the Repository
-```sh
-git clone https://github.com/Sajid788/edgistify-Assignment.git
-cd backend
-cd frontend
+Для выполнения лабораторной работы используется веб-приложение интернет-магазина **E-Commerce Platform**.
+
+Приложение позволяет пользователю зарегистрироваться, авторизоваться, просматривать каталог товаров, выполнять поиск, добавлять товары в корзину, оформлять заказы и выходить из учётной записи.
+
+Архитектура приложения включает две основные части:
+
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Axios.
+- **Backend:** Node.js, Express, MongoDB, Mongoose.
+
+Для авторизации используются JWT-токены, а для хеширования паролей — библиотека `bcryptjs`.
+
+В рамках лабораторной работы разработаны автоматизированные тесты разных уровней и настроен процесс непрерывной интеграции с помощью GitHub Actions.
+
+## 2. Цель лабораторной работы
+
+Цель работы — освоить автоматизацию тестирования веб-приложения и организацию CI/CD, при которой сборка приложения разрешается только после успешного выполнения обязательных проверок качества.
+
+Для достижения цели реализованы модульные, интеграционные и сквозные тесты, настроен контроль покрытия кода, статический анализ и проверка зависимостей на известные уязвимости.
+
+## 3. Используемые средства тестирования
+
+| Инструмент | Назначение |
+|---|---|
+| Vitest | Модульное тестирование |
+| Jest | Интеграционное тестирование |
+| Supertest | Проверка HTTP-запросов к backend |
+| MongoMemoryServer | Изолированная MongoDB для интеграционных тестов |
+| Playwright | Сквозное тестирование интерфейса |
+| ESLint | Статический анализ кода |
+| npm audit | Проверка безопасности зависимостей |
+| GitHub Actions | Автоматический запуск проверок и сборки |
+
+## 4. Пирамида тестирования
+
+В проекте реализовано 24 автоматизированных теста.
+
+| Уровень | Количество | Назначение |
+|---|---:|---|
+| Unit | 12 | Проверка отдельных функций |
+| Integration | 6 | Проверка взаимодействия API и базы данных |
+| E2E | 6 | Проверка пользовательских сценариев в браузере |
+| **Всего** | **24** | |
+
+Подробное описание распределения тестов находится в файле `../testing_pyramid.md`.
+
+### 4.1. Модульные тесты
+
+Модульные тесты написаны с использованием Vitest.
+
+Проверяются функции расчёта стоимости корзины и фильтрации товаров.
+
+Файлы тестирования:
+
+- `frontend/src/utils/cartUtils.test.ts`
+- `frontend/src/utils/productUtils.test.ts`
+
+Модульные тесты не требуют запуска backend и MongoDB.
+
+Команда запуска из папки `frontend`:
+
+`npx vitest run`
+
+### 4.2. Интеграционные тесты
+
+Интеграционные тесты реализованы на Jest и Supertest.
+
+Они проверяют взаимодействие HTTP API, контроллеров приложения и базы данных MongoDB.
+
+Реализованы проверки регистрации нового пользователя, повторной регистрации, успешной авторизации, входа с неправильным паролем, входа с несуществующим адресом электронной почты и получения списка товаров.
+
+Файлы:
+
+- `backend/tests/integration/user.test.js`
+- `backend/tests/integration/product.test.js`
+- `backend/tests/setup.js`
+
+Для изоляции тестов применяется MongoMemoryServer. Тестовая база создаётся автоматически и не затрагивает рабочую базу магазина.
+
+Команда запуска из папки `backend`:
+
+`npx jest --runInBand`
+
+### 4.3. Сквозные E2E-тесты
+
+Сквозные тесты разработаны с использованием Playwright.
+
+Автоматизированы шесть пользовательских сценариев:
+
+1. Регистрация нового пользователя.
+2. Авторизация зарегистрированного пользователя.
+3. Поиск товара по названию.
+4. Добавление товара в корзину.
+5. Оформление заказа.
+6. Выход пользователя из системы.
+
+Тестирование выполняется в браузере Chromium.
+
+Используется подход **Page Object Model**: действия со страницами вынесены в отдельные классы, расположенные в `frontend/tests/pages/`.
+
+Для запуска E2E-тестов необходимы работающие frontend, backend и MongoDB, содержащая тестовые товары.
+
+Команда запуска из папки `frontend`:
+
+`npx playwright test`
+
+Для открытия HTML-отчёта:
+
+`npx playwright show-report`
+
+## 5. Контроль покрытия кода
+
+Покрытие модульных тестов измеряется с помощью Vitest и провайдера V8.
+
+Настройка находится в файле:
+
+`frontend/vitest.config.ts`
+
+Установлены минимальные пороги покрытия:
+
+| Метрика | Минимальный порог | Полученный результат |
+|---|---:|---:|
+| Statements | 80% | 100% |
+| Branches | 80% | 100% |
+| Functions | 80% | 100% |
+| Lines | 80% | 100% |
+
+**Важно:** значение 100% относится к тестируемым вспомогательным модулям `cartUtils.ts` и `productUtils.ts`, а не ко всему исходному коду веб-приложения.
+
+Для запуска тестов с измерением покрытия используется команда:
+
+`npx vitest run --coverage`
+
+Если показатель окажется ниже 80%, команда завершится с ошибкой и заблокирует последующую сборку в CI/CD.
+
+## 6. Настройка CI/CD
+
+Автоматизация непрерывной интеграции реализована с помощью GitHub Actions.
+
+Конфигурация расположена в корне репозитория:
+
+`.github/workflows/ci.yml`
+
+Workflow запускается автоматически при отправке изменений в ветку `drobotenko_yaroslav/lab3`, а также при событиях Pull Request.
+
+В CI/CD используются четыре задания:
+
+| Задание | Выполняемые проверки |
+|---|---|
+| Unit tests and coverage | Проверка зависимостей frontend, ESLint, 12 unit-тестов и покрытия |
+| Integration tests | Проверка зависимостей backend и 6 интеграционных тестов |
+| E2E Playwright tests | Запуск MongoDB, backend, frontend и 6 браузерных тестов |
+| Build frontend | Проверка TypeScript и сборка приложения |
+
+### 6.1. Автоматическое окружение E2E
+
+GitHub Actions автоматически подготавливает окружение для сквозного тестирования:
+
+1. Устанавливает Node.js и зависимости.
+2. Запускает MongoDB.
+3. Добавляет тестовые товары с помощью `backend/seedProducts.js`.
+4. Запускает backend и frontend.
+5. Ожидает доступности HTTP-серверов.
+6. Устанавливает Chromium и выполняет тесты Playwright.
+
+Таким образом, сквозные тесты могут выполняться на отдельном GitHub runner без использования локальной базы данных разработчика.
+
+### 6.2. Блокирующие проверки качества
+
+В GitHub Actions применяются quality gates — обязательные проверки перед сборкой приложения.
+
+Сборка `Build frontend` содержит зависимости `needs` от трёх заданий тестирования.
+
+Если хотя бы одно из них завершится неудачно, сборка не запускается и получает статус `Skipped`.
+
+В проекте настроены следующие проверки:
+
+- **ESLint:** обнаружение ошибок статического анализа.
+- **Unit и Integration:** завершение CI с ошибкой при провале тестов.
+- **E2E:** проверка основных пользовательских сценариев.
+- **Coverage:** минимальное покрытие тестируемых модулей не ниже 80%.
+- **Security:** `npm audit --audit-level=critical`, блокирующий задание при обнаружении критических уязвимостей.
+
+## 7. Проверка работы блокировок CI/CD
+
+Для подтверждения работы quality gates были проведены контролируемые эксперименты.
+
+### 7.1. Неуспешный unit-тест
+
+В одном модульном тесте временно изменено ожидаемое значение результата расчёта.
+
+Vitest обнаружил несовпадение: фактическое значение `20`, ожидаемое — `999`.
+
+Результат GitHub Actions:
+
+- Unit tests and coverage — Failed.
+- Build frontend — Skipped.
+
+После демонстрации правильное ожидаемое значение восстановлено.
+
+### 7.2. Покрытие ниже 80%
+
+Временно добавлен файл `coverageDemo.ts` с функциями, не покрытыми тестами.
+
+При этом все 12 модульных тестов прошли успешно, но покрытие строк снизилось до **30,76%**.
+
+Результат GitHub Actions:
+
+- Unit tests and coverage — Failed.
+- Build frontend — Skipped.
+
+После эксперимента временный файл удалён, покрытие тестируемых модулей снова составило 100%.
+
+### 7.3. Проверка безопасности
+
+Для демонстрации срабатывания проверки зависимостей порог `npm audit` временно изменён с `critical` на `moderate`.
+
+Проверка обнаружила известные уязвимости и завершилась с ошибкой, вследствие чего сборка получила статус `Skipped`.
+
+Эксперимент подтвердил работу механизма блокировки по порогу безопасности. При этом он **не является демонстрацией обнаружения критической уязвимости**, поскольку в эксперименте использовался порог `moderate`.
+
+После проверки восстановлено итоговое значение:
+
+`npm audit --audit-level=critical`
+
+## 8. Отчёты и доказательства выполнения
+
+В GitHub Actions сохраняются артефакты выполнения тестирования:
+
+- `vitest-coverage` — отчёт покрытия кода.
+- `playwright-report` — HTML-отчёт Playwright и результаты выполнения E2E-тестов.
+
+Артефакты доступны на странице соответствующего запуска workflow.
+
+Скриншоты локальных тестов и GitHub Actions сохранены в папке `../screenshots/`.
+
+| Файл | Содержание |
+|---|---|
+| `coverage_100.png` | Результат проверки покрытия |
+| `integration_6_passed.png` | Успешные интеграционные тесты |
+| `playwright_6_passed.png` | Успешные E2E-тесты |
+| `github_actions_success.png` | Успешный запуск CI/CD |
+| `github_actions_unit_failed.png` | Блокировка сборки из-за ошибки unit-теста |
+| `github_actions_coverage_failed.png` | Блокировка сборки из-за покрытия ниже 80% |
+| `github_actions_security_failed.png` | Блокировка при нарушении порога проверки безопасности |
+
+## 9. Установка и запуск приложения
+
+### Требования
+
+Для локальной работы необходимы Node.js, npm и MongoDB.
+
+Код интернет-магазина расположен в папке `lab3/shop/`.
+
+### Запуск backend
+
+Перейти из корня репозитория в папку backend:
+
+`cd lab3/shop/backend`
+
+Установить зависимости:
+
+`npm ci`
+
+Создать локальный файл `.env` со следующими параметрами:
+
+```env
+PORT=5001
+MONGO_URI=mongodb://127.0.0.1:27017/clothify
+JWT_SECRET=your-local-secret-key
 ```
 
-### Backend Setup
-```sh
-cd backend
-npm install
-nodemon index.js
+Значение `JWT_SECRET` предназначено для локальной разработки. Реальные секреты не должны сохраняться в Git.
+
+Добавить тестовые товары:
+
+`node seedProducts.js`
+
+Запустить backend:
+
+`node index.js`
+
+### Запуск frontend
+
+Открыть второй терминал и перейти из корня репозитория в папку:
+
+`cd lab3/shop/frontend`
+
+Установить зависимости:
+
+`npm ci`
+
+Запустить интерфейс:
+
+`npm run dev`
+
+После запуска frontend обычно доступен по адресу:
+
+http://localhost:5173
+
+Backend использует порт `5001`.
+
+## 10. Структура проекта
+
+```text
+lab3/shop/
+├── backend/
+│   ├── app.js
+│   ├── index.js
+│   ├── config/
+│   ├── controller/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── tests/
+│   │   ├── integration/
+│   │   └── setup.js
+│   └── seedProducts.js
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   └── utils/
+│   ├── tests/
+│   │   └── pages/
+│   ├── playwright.config.ts
+│   └── vitest.config.ts
+├── screenshots/
+├── testing_pyramid.md
+└── README.md
 ```
 
-### Frontend Setup
-```sh
-cd frontend
-npm install
-npm run dev
-```
+Файл CI/CD находится по пути `.github/workflows/ci.yml` относительно корня Git-репозитория.
 
+## 11. Ограничения настройки репозитория
 
-## Project Structure
-### **Backend (`backend/` directory)**
-```
-backend/
-├── config/
-│   ├── db.js  # MongoDB connection setup
-│
-├── controllers/
-│   ├── CartController.js
-│   ├── OrderController.js
-│   ├── ProductController.js
-│   ├── UserController.js
-│
-├── middleware/
-│   ├── authentication.js # JWT verification middleware
-│
-├── models/
-│   ├── CartModel.js
-│   ├── OrderModel.js
-│   ├── ProductModel.js
-│   ├── UserModel.js
-│
-├── routes/
-│   ├── CartRoutes.js
-│   ├── OrderRoutes.js
-│   ├── ProductRoutes.js
-│   ├── UserRoutes.js
-│
-├── .env  # Environment variables
-├── index.js  # Main server file
-```
+Для полного административного контроля изменений может использоваться GitHub Branch Protection с обязательными проверками перед объединением Pull Request.
 
-### **Frontend (`frontend/src/` directory)**
-```
-frontend/src/
-├── api/
-│   ├── api.ts  # Handles API requests
-│
-├── components/
-│   ├── Navbar.tsx  # Navigation bar
-│
-├── pages/
-│   ├── Cart.tsx
-│   ├── Checkout.tsx
-│   ├── Login.tsx
-│   ├── PlacedOrder.tsx
-│   ├── Product.tsx
-│   ├── ProductDetails.tsx
-│   ├── Signup.tsx
-│
-├── routes/
-│   ├── index.tsx  # Defines routes
-│
-├── App.tsx  # Main App component
-├── main.tsx  # Application entry point
-```
+В общем учебном репозитории у исполнителя отсутствуют права на изменение настроек защиты веток. Поэтому правила Branch Protection требуют настройки владельцем репозитория.
 
-## Installation
-### **Prerequisites**
-- Node.js & npm
-- MongoDB
+При этом сами задания CI/CD и зависимость сборки от успешных тестов реализованы и проверены.
 
-### **Backend Setup**
-```bash
-cd backend
-npm install
-npm start  # Runs the backend server
-```
+## 12. Вывод
 
-### **Frontend Setup**
-```bash
-cd frontend
-npm install
-npm run dev  # Runs the frontend development server
-```
+В ходе лабораторной работы выполнена автоматизация тестирования веб-приложения интернет-магазина.
 
-## API Endpoints
-### **User Authentication**
-- `POST /api/users/register` - Register a new user
-- `POST /api/users/login` - User login
+Разработаны **12 модульных, 6 интеграционных и 6 сквозных тестов**, настроены измерение покрытия, статический анализ кода и проверка зависимостей на известные уязвимости.
 
-### **Cart Management**
-- `POST /api/cart/add` - Add product to cart (authentication required)
-- `GET /api/cart/` - Get user's cart items
-- `DELETE /api/cart/:id` - Remove item from cart
+На платформе GitHub Actions реализован автоматический процесс CI/CD, включающий запуск тестов, подготовку окружения, сохранение отчётов и сборку приложения.
 
-### **Order Management**
-- `POST /api/orders/place` - Place an order
-- `GET /api/orders/` - Get user's order history
+Экспериментально подтверждено, что при ошибках тестирования, недостаточном покрытии или нарушении заданного порога безопасности сборка блокируется.
 
-## Technologies Used
-- **Frontend:** React, TypeScript, Axios
-- **Backend:** Node.js, Express, MongoDB, Mongoose
-- **Authentication:** JWT, bcrypt.js
-- **Styling:** CSS, Tailwind (if used)
-
-## Future Enhancements
-- Implement payment gateway integration (e.g., Stripe, PayPal)
-- Add admin panel for managing products and orders
-- Improve UI/UX with animations and better styling
-
-## License
-This project is licensed under the MIT License
-
-## 📌 Application ScreenShots
-![Screenshot 2025-02-12 190804](https://github.com/user-attachments/assets/9fbbffab-1896-4b8a-8b3c-77c0bf7f53f3)
-![image](https://github.com/user-attachments/assets/6ce8da37-acef-4a47-a473-12d67ef8a9ec)
-![image](https://github.com/user-attachments/assets/1cb4b815-995f-4ad2-96b6-419cfebb3730)
-![image](https://github.com/user-attachments/assets/5ee849cf-2452-46de-87e4-dae16bd46706)
-![image](https://github.com/user-attachments/assets/72b51071-49d6-456b-a05f-f092d1533ebb)
-![image](https://github.com/user-attachments/assets/18d30e55-9616-4bc2-9fa9-e24c6b50cc9b)
-![image](https://github.com/user-attachments/assets/53e0fbbe-78b3-40fc-849d-ab8b67b37b6e)
+Таким образом, достигнута основная цель лабораторной работы — реализован автоматизированный контроль качества программного продукта в процессе непрерывной интеграции.
