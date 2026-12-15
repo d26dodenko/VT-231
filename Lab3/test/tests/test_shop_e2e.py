@@ -35,7 +35,7 @@ def test_02_user_login(page: Page):
 
 def test_03_find_product_in_catalog(page: Page):
     shop = ShopPage(page, base_url=BASE_URL)
-    card = shop.find_product("Graphic Logo T-Shirt")
+    card = shop.find_product("NO_PRODUCT")
     expect(card).to_be_visible()
 
 
