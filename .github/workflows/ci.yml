@@ -30,7 +30,7 @@ jobs:
         run: npm ci
 
       - name: Check frontend dependencies for critical vulnerabilities
-        run: npm audit --audit-level=critical
+            run: npm audit --audit-level=moderate
 
 
       - name: Check code with ESLint
