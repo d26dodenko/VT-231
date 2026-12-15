@@ -46,7 +46,7 @@ def test_04_add_product_to_cart(page: Page):
 
 
 def test_05_checkout_order(page: Page):
-    shop, unique_email = _register_and_login(page, "order")
+    shop, _ = _register_and_login(page, "order")
     _add_product_and_wait(shop, page, "Graphic Logo T-Shirt")
 
     page.goto(f"{BASE_URL}/cart")

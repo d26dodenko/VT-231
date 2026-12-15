@@ -76,7 +76,7 @@ class ShopPage:
         if cod.count() > 0:
             try:
                 cod.check(timeout=3000)
-            except Exception:
+            except Exception: # noqa: BLE001
                 self.page.get_by_text("Cash On Delivery").click()
         else:
             cod_text = self.page.get_by_text("Cash On Delivery")
