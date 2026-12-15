@@ -1,5 +1,4 @@
 import pytest
-
 from shop import (
     build_unique_email,
     is_valid_email,
