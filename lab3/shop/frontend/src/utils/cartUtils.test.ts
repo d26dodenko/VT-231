@@ -6,9 +6,11 @@ describe("Расчёт стоимости корзины", () => {
     expect(calculateTotal([])).toBe(0);
   });
 
-  it("Рассчитывает стоимость одного товара", () => {
-    expect(calculateTotal([{ price: 20, quantity: 1 }])).toBe(20);
-  });
+  
+it("Рассчитывает стоимость одного товара", () => {
+  expect(calculateTotal([{ price: 20, quantity: 1 }])).toBe(999);
+});
+
 
   it("Учитывает количество товара", () => {
     expect(calculateTotal([{ price: 20, quantity: 3 }])).toBe(60);
