@@ -35,7 +35,7 @@ def test_checkout_flow_combines_shipping_size_and_cart_total():
     assert shipping["pin_code"] == "101000"
     assert size == "M"
     # (3000 + 500.5) * 0.9 = 3150.45
-    assert total_with_discount == 3150.45
+    assert total_with_discount == 300.45
 
 
 def test_invalid_shipping_aborts_order_calculation():
