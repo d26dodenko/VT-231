@@ -1,5 +1,4 @@
 import pytest
-
 from shop import (
     build_unique_email,
     calculate_cart_total,
