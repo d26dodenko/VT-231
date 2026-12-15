@@ -37,3 +37,25 @@ def test_03_find_product_in_catalog(page: Page):
     shop = ShopPage(page, base_url=BASE_URL)
     card = shop.find_product("Graphic Logo T-Shirt")
     expect(card).to_be_visible()
+
+
+def test_04_add_product_to_cart(page: Page):
+    shop, _ = _register_and_login(page, "cart")
+    _add_product_and_wait(shop, page, "Graphic Logo T-Shirt")
+
+
+def test_05_checkout_order(page: Page):
+    shop, _ = _register_and_login(page, "order")
+    _add_product_and_wait(shop, page, "Graphic Logo T-Shirt")
+
+    page.goto(f"{BASE_URL}/cart")
+    expect(page.get_by_text("Your cart is empty")).to_have_count(0, timeout=20000)
+    expect(page.get_by_role("button", name="Proceed to Checkout")).to_be_visible(timeout=20000)
+
+
+
+
+def test_06_logout(page: Page):
+    shop, _ = _register_and_login(page, "out")
+    shop.logout()
+    expect(page).to_have_url(f"{BASE_URL}/login", timeout=10000)
