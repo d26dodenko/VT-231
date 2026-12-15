@@ -4,12 +4,11 @@ import { calculateTotal } from "./cartUtils";
 describe("Расчёт стоимости корзины", () => {
   it("Возвращает ноль для пустой корзины", () => {
     expect(calculateTotal([])).toBe(0);
-  });
-
+  }); 
   
-it("Рассчитывает стоимость одного товара", () => {
-  expect(calculateTotal([{ price: 20, quantity: 1 }])).toBe(999);
-});
+  it("Рассчитывает стоимость одного товара", () => {
+    expect(calculateTotal([{ price: 20, quantity: 1 }])).toBe(20);
+  });
 
 
   it("Учитывает количество товара", () => {
