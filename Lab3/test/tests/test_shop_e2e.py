@@ -1,7 +1,8 @@
 import time
 
-from pages.shop_page import ShopPage
 from playwright.sync_api import Page, expect
+
+from pages.shop_page import ShopPage
 
 BASE_URL = "http://localhost:5173"
 DEFAULT_PASSWORD = "Password123!"

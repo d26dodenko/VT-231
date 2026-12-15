@@ -1,11 +1,10 @@
 import pytest
+
 from shop import (
     build_unique_email,
-    calculate_cart_total,
     is_valid_email,
     normalize_base_url,
     validate_product_size,
-    validate_shipping_data,
 )
 
 
