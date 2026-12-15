@@ -54,7 +54,7 @@ def test_08_calculate_cart_total_multiple_items():
         {"price": 25.0, "quantity": 2},
         {"price": 15.5, "quantity": 1},
     ]
-    assert calculate_cart_total(items) == 67.5
+    assert calculate_cart_total(items) == 65.5
 
 
 def test_09_calculate_cart_total_with_discount():
