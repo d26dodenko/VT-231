@@ -1,0 +1,1 @@
+![CI Pipeline](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml/badge.svg)
