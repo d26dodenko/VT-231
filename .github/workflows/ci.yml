@@ -1,0 +1,108 @@
+name: Shop CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: Controlled failure
+        type: choice
+        default: normal
+        options: [normal, unit, coverage, security, ui]
+permissions:
+  contents: read
+env:
+  DEMO: ${{ inputs.demo || 'normal' }}
+defaults:
+  run:
+    working-directory: lab3
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt
+      - run: bash check_unit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-results
+          path: lab3/unit.xml
+  security:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt
+      - run: bash check_security.sh
+  integration:
+    needs: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt
+      - run: bash check_coverage.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-coverage
+          path: |
+            lab3/integration.xml
+            lab3/coverage.xml
+            lab3/htmlcov
+  e2e:
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: |
+          if [[ "$DEMO" == ui ]]; then export EXPECTED_PRICE=321; fi
+          pytest test_ui.py --junitxml=ui.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: |
+            lab3/ui.xml
+            lab3/screenshots
+  build:
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -czf shop.tar.gz shop.py templates requirements.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shop
+          path: lab3/shop.tar.gz
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shop
+          path: lab3
+      - run: sha256sum shop.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            lab3/shop.tar.gz
+            lab3/SHA256SUMS

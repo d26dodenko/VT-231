@@ -1,0 +1,14 @@
+.........
+ERROR: Coverage failure: total of 14 is less than fail-under=80
+                                                                         [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.10-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover
+-------------------------------------------
+shop.py      54     45     12      0    14%
+-------------------------------------------
+TOTAL        54     45     12      0    14%
+FAIL Required test coverage of 80% not reached. Total coverage: 13.64%
+9 passed in 0.19s
+exit code 1

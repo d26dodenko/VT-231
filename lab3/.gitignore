@@ -1,0 +1,7 @@
+.coverage*
+.ruff_cache/
+htmlcov/
+*.xml
+dist/
+screenshots/
+shop.tar.gz
