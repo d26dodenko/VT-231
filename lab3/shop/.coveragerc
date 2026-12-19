@@ -1,0 +1,7 @@
+[run]
+source = store
+omit =
+    */store/tests.py
+    */store/migrations/*
+[report]
+precision = 2
