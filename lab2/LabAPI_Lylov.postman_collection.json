@@ -1,0 +1,1400 @@
+{
+  "info": {
+    "_postman_id": "bd5e6807-eeb0-4239-8e5d-a2a123164669",
+    "name": "LabAPI_Lylov",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60844736",
+    "_collection_link": "https://go.postman.co/collection/60844736-bd5e6807-eeb0-4239-8e5d-a2a123164669?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "P01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Тело ответа равно Created\", () => {",
+                  "    pm.expect(pm.response.text().trim()).to.equal(\"Created\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "P02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Токен получен и сохранён\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "    const { token } = pm.response.json()",
+                  "    pm.expect(token).to.be.a(\"string\")",
+                  "    pm.expect(token.length).to.be.above(0)",
+                  "    pm.environment.set(\"token\", token)",
+                  "})"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"token\", \"\")",
+                  "pm.environment.set(\"bookingId\", \"\")"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"admin\",\r\n  \"password\": \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401 при ошибке входа\", () => pm.response.to.have.status(401))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Ответ содержит Bad credentials и токен не выдан\", () => {",
+                  "    const data = pm.response.json()",
+                  "    pm.expect(data.reason).to.equal(\"Bad credentials\")",
+                  "    pm.expect(data).not.to.have.property(\"token\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\":\"admin\",\r\n    \"password\":\"wrong-password\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "P03",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Получен ID и возвращены данные брони\", () => {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299)",
+                  "    const data = pm.response.json()",
+                  "    pm.expect(Number.isInteger(data.bookingid)).to.equal(true)",
+                  "    pm.environment.set(\"bookingId\", String(data.bookingid))",
+                  "",
+                  "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw))",
+                  "    pm.expect(data.booking).to.deep.equal(sent)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P04",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Поля брони совпадают с исходными\", () => {",
+                  "    const expectedBooking = {",
+                  "        firstname: \"LabGuest\",",
+                  "        lastname: \"LabStudent\",",
+                  "        totalprice: 1200,",
+                  "        depositpaid: true,",
+                  "        bookingdates: {",
+                  "            checkin: \"2027-01-10\",",
+                  "            checkout: \"2027-01-12\"",
+                  "        },",
+                  "        additionalneeds: \"Breakfast\"",
+                  "    }",
+                  "    pm.expect(pm.response.json()).to.deep.equal(expectedBooking)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P05",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Список содержит ID созданной брони\", () => {",
+                  "    const rows = pm.response.json()",
+                  "    const id = Number(pm.environment.get(\"bookingId\"))",
+                  "",
+                  "    pm.expect(rows).to.be.an(\"array\")",
+                  "    pm.expect(rows.every(row => Number.isInteger(row.bookingid))).to.equal(true)",
+                  "    pm.expect(rows.map(row => row.bookingid)).to.include(id)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Список содержит ID созданной брони\", () => {",
+                  "    const rows = pm.response.json()",
+                  "    const id = Number(pm.environment.get(\"bookingId\"))",
+                  "",
+                  "    pm.expect(rows).to.be.an(\"array\")",
+                  "    pm.expect(rows.every(row => Number.isInteger(row.bookingid))).to.equal(true)",
+                  "    pm.expect(rows.map(row => row.bookingid)).to.include(id)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?firstname=LabGuest&lastname=LabStudent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "LabGuest"
+                },
+                {
+                  "key": "lastname",
+                  "value": "LabStudent"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P07",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Список содержит ID созданной брони\", () => {",
+                  "    const rows = pm.response.json()",
+                  "    const id = Number(pm.environment.get(\"bookingId\"))",
+                  "",
+                  "    pm.expect(rows).to.be.an(\"array\")",
+                  "    pm.expect(rows.every(row => Number.isInteger(row.bookingid))).to.equal(true)",
+                  "    pm.expect(rows.map(row => row.bookingid)).to.include(id)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?checkin=2027-01-01&checkout=2027-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "checkin",
+                  "value": "2027-01-01"
+                },
+                {
+                  "key": "checkout",
+                  "value": "2027-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Тело ответа равно Forbidden\", () => {",
+                  "    pm.expect(pm.response.text().trim()).to.equal(\"Forbidden\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"additionalneeds\":\"Test denied change\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N03",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Тело ответа равно Forbidden\", () => {",
+                  "    pm.expect(pm.response.text().trim()).to.equal(\"Forbidden\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"additionalneeds\":\"Test denied change\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P08",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Поля брони совпадают с исходными\", () => {",
+                  "    const expectedBooking = {",
+                  "        firstname: \"LabGuest\",",
+                  "        lastname: \"LabStudent\",",
+                  "        totalprice: 1200,",
+                  "        depositpaid: true,",
+                  "        bookingdates: {",
+                  "            checkin: \"2027-01-10\",",
+                  "            checkout: \"2027-01-12\"",
+                  "        },",
+                  "        additionalneeds: \"Breakfast\"",
+                  "    }",
+                  "    pm.expect(pm.response.json()).to.deep.equal(expectedBooking)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N04",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Тело ответа равно Not Found\", () => {",
+                  "    pm.expect(pm.response.text().trim()).to.equal(\"Not Found\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "999999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N05",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"additionalneeds\":\"Test denied change\",\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": \"abc\",\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N07",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"totalprice\": 1200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Ответ содержит все переданные значения\", () => {",
+                  "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw))",
+                  "    pm.expect(pm.response.json()).to.deep.equal(sent)",
+                  "})"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"longName\", \"A\".repeat(1001))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"{{longName}}\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G03",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Ответ содержит все переданные значения\", () => {",
+                  "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw))",
+                  "    pm.expect(pm.response.json()).to.deep.equal(sent)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 0,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G04",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": -1,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G05",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Ответ содержит все переданные значения\", () => {",
+                  "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw))",
+                  "    pm.expect(pm.response.json()).to.deep.equal(sent)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1000000000000,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-09\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "G07",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"not-a-date\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P09",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Ответ содержит все переданные значения\", () => {",
+                  "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw))",
+                  "    pm.expect(pm.response.json()).to.deep.equal(sent)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"LabGuest\",\r\n  \"lastname\": \"LabStudent\",\r\n  \"totalprice\": 1500,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Dinner\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Цена после PUT и услуга после PATCH сохранены\", () => {",
+                  "    const expectedBooking = {",
+                  "        firstname: \"LabGuest\",",
+                  "        lastname: \"LabStudent\",",
+                  "        totalprice: 1500,",
+                  "        depositpaid: true,",
+                  "        bookingdates: {",
+                  "            checkin: \"2027-01-10\",",
+                  "            checkout: \"2027-01-12\"",
+                  "        },",
+                  "        additionalneeds: \"Late checkout\"",
+                  "    }",
+                  "    pm.expect(pm.response.json()).to.deep.equal(expectedBooking)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"additionalneeds\": \"Late checkout\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Цена после PUT и услуга после PATCH сохранены\", () => {",
+                  "    const expectedBooking = {",
+                  "        firstname: \"LabGuest\",",
+                  "        lastname: \"LabStudent\",",
+                  "        totalprice: 1500,",
+                  "        depositpaid: true,",
+                  "        bookingdates: {",
+                  "            checkin: \"2027-01-10\",",
+                  "            checkout: \"2027-01-12\"",
+                  "        },",
+                  "        additionalneeds: \"Late checkout\"",
+                  "    }",
+                  "    pm.expect(pm.response.json()).to.deep.equal(expectedBooking)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P12",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Тело ответа равно Created\", () => {",
+                  "    pm.expect(pm.response.text().trim()).to.equal(\"Created\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P13",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404))",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Тело ответа равно Not Found\", () => {",
+                  "    pm.expect(pm.response.text().trim()).to.equal(\"Not Found\")",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N08",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404 при удалении отсутствующей брони\", () => {",
+                  "    pm.response.to.have.status(404)",
+                  "})",
+                  "",
+                  "pm.test(\"Ответ быстрее 2000 мс\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000)",
+                  "})",
+                  "",
+                  "pm.test(\"Сервер прислал тело ответа\", () => {",
+                  "    pm.expect(pm.response.text().trim().length).to.be.above(0)",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
