@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.sqlite3
+.env
+reports/
+.coverage
+.ruff_cache/
+.pytest_cache/
+test-results/
