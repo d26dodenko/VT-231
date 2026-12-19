@@ -1,0 +1,98 @@
+[
+  {
+    "model": "store.product",
+    "pk": 1,
+    "fields": {
+      "title": "Classic White Tee",
+      "brand": "Clothisa",
+      "description": "Classic White Tee from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&fit=crop",
+      "price": "25",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 2,
+    "fields": {
+      "title": "Denim Jacket",
+      "brand": "Clothisa",
+      "description": "Denim Jacket from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&fit=crop",
+      "price": "89",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 3,
+    "fields": {
+      "title": "Cotton T-Shirt",
+      "brand": "Clothisa",
+      "description": "Cotton T-Shirt from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&fit=crop",
+      "price": "30",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 4,
+    "fields": {
+      "title": "Everyday Hoodie",
+      "brand": "Clothisa",
+      "description": "Everyday Hoodie from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&fit=crop",
+      "price": "52",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 5,
+    "fields": {
+      "title": "Blue Jeans",
+      "brand": "Clothisa",
+      "description": "Blue Jeans from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&fit=crop",
+      "price": "65",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 6,
+    "fields": {
+      "title": "Summer Dress",
+      "brand": "Clothisa",
+      "description": "Summer Dress from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&fit=crop",
+      "price": "79",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 7,
+    "fields": {
+      "title": "Crew Neck Tee",
+      "brand": "Clothisa",
+      "description": "Crew Neck Tee from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1583743814966-8936f37f4678?w=600&fit=crop",
+      "price": "22",
+      "stock": 30
+    }
+  },
+  {
+    "model": "store.product",
+    "pk": 8,
+    "fields": {
+      "title": "Casual Shirt",
+      "brand": "Clothisa",
+      "description": "Casual Shirt from the everyday collection. Available in sizes S to XL.",
+      "image": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&fit=crop",
+      "price": "45",
+      "stock": 30
+    }
+  }
+]
