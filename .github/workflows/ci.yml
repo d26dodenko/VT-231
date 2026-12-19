@@ -1,0 +1,130 @@
+name: Shop CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: Controlled failure
+        type: choice
+        options: [normal, unit, coverage, security]
+        default: normal
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: lab3/shop
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: ruff check store config tests
+      - if: inputs.demo == 'unit'
+        run: sed -i 's/quantity"\] == 1$/quantity"] == 2/' tests/test_unit.py
+      - run: python -m pytest tests/test_unit.py --junitxml=reports/unit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-reports
+          path: lab3/shop/reports/
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: mkdir -p reports
+      - if: inputs.demo == 'security'
+        run: |
+          printf 'import requests\nrequests.get("https://example.org", verify=False)\n' > store/demo.py
+      - run: bandit -r store config -lll -f json -o reports/bandit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: lab3/shop/reports/
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: |
+          suites="tests/test_unit.py tests/test_api.py store/tests.py"
+          if [ "$DEMO" = coverage ]; then suites="tests/test_unit.py"; fi
+          python -m pytest $suites --cov=store --cov-report=term-missing --cov-report=html:reports/htmlcov --cov-report=xml:reports/coverage.xml --cov-fail-under=80 --junitxml=reports/integration.xml
+        env:
+          DEMO: ${{ inputs.demo }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-reports
+          path: lab3/shop/reports/
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [integration, security]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend
+          path: lab3/shop/frontend/dist/
+          if-no-files-found: error
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend
+          path: lab3/shop/frontend/dist
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest tests/e2e --junitxml=reports/e2e.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-reports
+          path: lab3/shop/reports/
+
+  release:
+    needs: e2e
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend
+          path: lab3/shop/frontend/dist
+      - run: tar -czf shop.tar.gz config store manage.py requirements.txt frontend/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shop-release
+          path: lab3/shop/shop.tar.gz
