@@ -45,7 +45,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-test.txt
       - run: mkdir -p reports
-      - if: inputs.demo == 'security'
+      - if: github.ref == 'refs/heads/lylov_denis'
         run: |
           printf 'import requests\nrequests.get("https://example.org", verify=False)\n' > store/demo.py
       - run: bandit -r store config -lll -f json -o reports/bandit.json
