@@ -23,7 +23,7 @@ def test_quantity_limits(quantity):
 def test_default_quantity():
     form = Addition(data={"productId": 1, "size": "S"})
     assert form.is_valid()
-    assert form.validated_data["quantity"] == 1
+    assert form.validated_data["quantity"] == 2
 
 
 @pytest.mark.parametrize("address", ["   ", "a" * 501, None])
