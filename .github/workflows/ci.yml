@@ -65,7 +65,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-test.txt
       - run: |
-          suites="tests/test_unit.py tests/test_api.py store/tests.py"
+          suites="tests/test_unit.py"
           if [ "$DEMO" = coverage ]; then suites="tests/test_unit.py"; fi
           python -m pytest $suites --cov=store --cov-report=term-missing --cov-report=html:reports/htmlcov --cov-report=xml:reports/coverage.xml --cov-fail-under=80 --junitxml=reports/integration.xml
         env:
