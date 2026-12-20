@@ -1,3 +1,4 @@
 - [Лабораторная работа №1](lab1/README.md)
+- [Лабораторная работа №2](lab2/readme.md)
 - [Лабораторная работа №3](lab3/README.md) [![Shop CI](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml/badge.svg?branch=lylov_denis)](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml?query=branch%3Alylov_denis)
 - [Доклад](report.md)
