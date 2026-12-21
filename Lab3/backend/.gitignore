@@ -1,0 +1,12 @@
+# Environment variables
+.env
+
+# Node modules
+node_modules/
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+.last-run.json
+test-results/
+e2e/results/
