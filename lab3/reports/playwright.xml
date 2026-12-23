@@ -1,0 +1,21 @@
+<testsuites id="" name="" tests="6" failures="0" skipped="0" errors="0" time="35.260445999999995">
+<testsuite name="shop.spec.mjs" timestamp="2026-12-23T12:46:10.978Z" hostname="" tests="6" failures="0" skipped="0" time="32.64" errors="0">
+<testcase name="registration creates an account" classname="shop.spec.mjs" time="3.199">
+</testcase>
+<testcase name="login opens the catalogue for the buyer" classname="shop.spec.mjs" time="2.679">
+</testcase>
+<testcase name="search filters the catalogue by keyword" classname="shop.spec.mjs" time="0.314">
+</testcase>
+<testcase name="add to cart shows the selected product and price" classname="shop.spec.mjs" time="9.653">
+</testcase>
+<testcase name="checkout saves the order shown in the confirmation" classname="shop.spec.mjs" time="9.861">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-results\shop-checkout-saves-the-order-shown-in-the-confirmation\attachments\Order-confirmation-6445bfa8437b7605a7de3699e32e78234eabfcbd.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="logout sends the buyer to login and closes the cart page" classname="shop.spec.mjs" time="6.934">
+</testcase>
+</testsuite>
+</testsuites>

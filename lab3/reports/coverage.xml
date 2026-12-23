@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="search: &amp;quot;&amp;quot;" time="0.002598" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;  &amp;quot;" time="0.000157" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;TRAIL&amp;quot;" time="0.000132" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;  CANVAS  &amp;quot;" time="0.000072" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;northwind&amp;quot;" time="0.000092" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;atlas backpack&amp;quot;" time="0.000103" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;Sneakers  Northwind&amp;quot;" time="0.000101" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;cotton\tnorthwind&amp;quot;" time="0.000068" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;Sneakers Atlas&amp;quot;" time="0.000113" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;sandals&amp;quot;" time="0.000114" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;t-shirt&amp;quot;" time="0.000084" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="search: &amp;quot;ackp&amp;quot;" time="0.000097" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: []" time="0.000210" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[79.9,1]]" time="0.000151" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[49.5,2]]" time="0.000086" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[79.9,1],[49.5,2]]" time="0.000093" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[0.1,1],[0.2,1]]" time="0.000073" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[12.34,3]]" time="0.000078" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[0,1],[20,1]]" time="0.000059" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="total: [[0.01,100]]" time="0.000037" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="address: [&amp;quot;3 Lab Street&amp;quot;,&amp;quot;Belgorod&amp;quot;,&amp;quot;308000&amp;quot;]" time="0.000142" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="address: [&amp;quot;  3 Lab Street  &amp;quot;,&amp;quot; Belgorod &amp;quot;,&amp;quot; 308000 &amp;quot;]" time="0.000048" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="address: [&amp;quot;&amp;quot;,&amp;quot;Belgorod&amp;quot;,&amp;quot;308000&amp;quot;]" time="0.000056" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="address: [&amp;quot;3 Lab Street&amp;quot;,&amp;quot; &amp;quot;,&amp;quot;&amp;quot;]" time="0.000035" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="address: [&amp;quot;&amp;quot;,&amp;quot;&amp;quot;,&amp;quot;&amp;quot;]" time="0.000032" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<testcase name="address: [&amp;quot;Main St.&amp;quot;,&amp;quot;Dover&amp;quot;,&amp;quot;01234&amp;quot;]" time="0.000032" classname="test" file="C:\Users\Timofey\Documents\Codex\2026-12-20\new-chat-2\work\strukov-lab3\lab3\tests\unit\shop-rules.test.mjs"/>
+	<!-- tests 26 -->
+	<!-- suites 0 -->
+	<!-- pass 26 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 149.1612 -->
+</testsuites>
