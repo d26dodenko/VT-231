@@ -1,0 +1,24 @@
+name: Prepare lab 3
+description: Install the pinned Node dependencies and optionally prepare Edgistify.
+inputs:
+  prepare-shop:
+    description: Download and prepare the pinned Edgistify source.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7.2.0
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: lab3/package-lock.json
+    - uses: actions/setup-python@v7.1.0
+      with:
+        python-version: '3.12'
+    - run: npm ci
+      shell: bash
+      working-directory: lab3
+    - if: inputs.prepare-shop == 'true'
+      run: python scripts/prepare_shop.py
+      shell: bash
+      working-directory: lab3
