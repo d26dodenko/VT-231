@@ -1,0 +1,174 @@
+name: Lab 3 CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Local gate demonstration to repeat in Actions
+        type: choice
+        default: normal
+        options:
+          - normal
+          - unit-fail
+          - coverage-low
+          - critical
+
+permissions:
+  contents: read
+
+env:
+  LAB3_SCENARIO: ${{ inputs.scenario || 'normal' }}
+  MONGOMS_DISABLE_POSTINSTALL: '1'
+
+defaults:
+  run:
+    working-directory: lab3
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lab3-setup
+      - run: python scripts/ci.py unit --scenario "$LAB3_SCENARIO"
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: unit-results
+          path: lab3/artifacts/unit.xml
+
+  coverage:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lab3-setup
+      - run: python scripts/ci.py coverage --scenario "$LAB3_SCENARIO"
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-results
+          path: |
+            lab3/artifacts/coverage.info
+            lab3/artifacts/coverage.xml
+
+  security:
+    needs: coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lab3-setup
+      - run: python -m pip install -r requirements-ci.txt
+      - run: python scripts/ci.py security --scenario "$LAB3_SCENARIO"
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: security-results
+          path: |
+            lab3/artifacts/bandit.json
+            lab3/artifacts/npm-audit.json
+
+  integration:
+    needs: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lab3-setup
+        with:
+          prepare-shop: 'true'
+      - run: python scripts/ci.py integration
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: integration-results
+          path: lab3/artifacts/integration.xml
+
+  e2e:
+    needs: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lab3-setup
+        with:
+          prepare-shop: 'true'
+      - run: npx playwright install --with-deps chromium
+      - run: python scripts/ci.py e2e
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-results
+          path: |
+            lab3/artifacts/playwright.xml
+            lab3/artifacts/playwright-report/
+            lab3/artifacts/playwright-results/
+
+  build:
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lab3-setup
+        with:
+          prepare-shop: 'true'
+      - run: python scripts/ci.py build
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: frontend-build
+          path: lab3/artifacts/build/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: frontend-build
+          path: lab3/artifacts/build/
+      - run: python scripts/ci.py release
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-candidate
+          path: lab3/artifacts/edgistify-frontend.zip
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/lab3-v')
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: release-candidate
+          path: release/
+      - name: Publish tagged GitHub Release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" release/edgistify-frontend.zip --verify-tag --generate-notes
