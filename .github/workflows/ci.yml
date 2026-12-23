@@ -172,3 +172,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: gh release create "$TAG" release/edgistify-frontend.zip --verify-tag --generate-notes
+#2
