@@ -1,0 +1,221 @@
+newman
+
+LabAPI_Maslennikov
+
+❏ Health
+↳ API01 Доступность
+  GET https://restful-booker.herokuapp.com/ping [201 Created, 755B, 682ms]
+  ✓  HTTP 201
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+❏ Auth
+↳ API02 Получить токен
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 766B, 570ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API03 Неверный пароль
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 771B, 627ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+❏ Booking
+↳ API04 Создать бронь на 450
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 943B, 605ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API05 Список по имени VTMasl
+  GET https://restful-booker.herokuapp.com/booking?firstname=VTMasl [200 OK, 882B, 746ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API06 Прочитать бронь
+  GET https://restful-booker.herokuapp.com/booking/3108 [200 OK, 910B, 603ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API07 Без токена
+  PATCH https://restful-booker.herokuapp.com/booking/3108 [403 Forbidden, 755B, 646ms]
+  ✓  HTTP 403
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API08 Неверный токен
+  PATCH https://restful-booker.herokuapp.com/booking/3108 [403 Forbidden, 759B, 599ms]
+  ✓  HTTP 403
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API09 Заменить бронь, цена 620
+  PUT https://restful-booker.herokuapp.com/booking/3108 [200 OK, 906B, 607ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API10 Изменить Tea на Coffee
+  PATCH https://restful-booker.herokuapp.com/booking/3108 [200 OK, 917B, 628ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API11 Удалить созданную бронь
+  DELETE https://restful-booker.herokuapp.com/booking/3108 [201 Created, 747B, 584ms]
+  ✓  HTTP 201
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API12 Проверить удаление
+  GET https://restful-booker.herokuapp.com/booking/3108 [404 Not Found, 755B, 699ms]
+  ✓  HTTP 404
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API13 Несуществующий ID
+  GET https://restful-booker.herokuapp.com/booking/999999999 [404 Not Found, 751B, 604ms]
+  ✓  HTTP 404
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API14 Незакрытый JSON
+  POST https://restful-booker.herokuapp.com/booking [400 Bad Request, 760B, 613ms]
+  ✓  HTTP 400
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API15 Цена строкой
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 952B, 582ms]
+  1. HTTP 400
+  ✓  Быстрее 2 с
+  2. Содержимое ответа
+
+↳ API16 Нет обязательных полей
+  POST https://restful-booker.herokuapp.com/booking [500 Internal Server Error, 789B, 619ms]
+  3. HTTP 400
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API17 Пустые имя и фамилия
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 923B, 631ms]
+  4. HTTP 400
+  ✓  Быстрее 2 с
+  5. Содержимое ответа
+
+↳ API18 Имя 1001 символ
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 1.93kB, 624ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API19 Нулевая цена
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 941B, 1621ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API20 Отрицательная цена
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 938B, 662ms]
+  6. HTTP 400
+  ✓  Быстрее 2 с
+  7. Содержимое ответа
+
+↳ API21 Цена 1000000000
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 946B, 949ms]
+  ✓  HTTP 200
+  ✓  Быстрее 2 с
+  ✓  Содержимое ответа
+
+↳ API22 Выезд до заезда
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 939B, 623ms]
+  8. HTTP 400
+  ✓  Быстрее 2 с
+  9. Содержимое ответа
+
+↳ API23 Некорректная дата
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 939B, 656ms]
+ 10. HTTP 400
+  ✓  Быстрее 2 с
+ 11. Содержимое ответа
+
+┌─────────────────────────┬─────────────────────┬─────────────────────┐
+│                         │            executed │              failed │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              iterations │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│                requests │                  23 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│            test-scripts │                  23 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│      prerequest-scripts │                   9 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              assertions │                  69 │                  11 │
+├─────────────────────────┴─────────────────────┴─────────────────────┤
+│ total run duration: 23.2s                                           │
+├─────────────────────────────────────────────────────────────────────┤
+│ total data received: 3.52kB (approx)                                │
+├─────────────────────────────────────────────────────────────────────┤
+│ average response time: 686ms [min: 570ms, max: 1621ms, s.d.: 213ms] │
+└─────────────────────────────────────────────────────────────────────┘
+
+   #  failure         detail
+
+ 01.  AssertionError  HTTP 400
+                      expected response to have status code 400 but got 200
+                      at assertion:0 in test-script
+                      inside "Booking / API15 Цена строкой"
+
+ 02.  AssertionError  Содержимое ответа
+                      expected false to be true
+                      at assertion:2 in test-script
+                      inside "Booking / API15 Цена строкой"
+
+ 03.  AssertionError  HTTP 400
+                      expected response to have status code 400 but got 500
+                      at assertion:0 in test-script
+                      inside "Booking / API16 Нет обязательных полей"
+
+ 04.  AssertionError  HTTP 400
+                      expected response to have status code 400 but got 200
+                      at assertion:0 in test-script
+                      inside "Booking / API17 Пустые имя и фамилия"
+
+ 05.  AssertionError  Содержимое ответа
+                      expected false to be true
+                      at assertion:2 in test-script
+                      inside "Booking / API17 Пустые имя и фамилия"
+
+ 06.  AssertionError  HTTP 400
+                      expected response to have status code 400 but got 200
+                      at assertion:0 in test-script
+                      inside "Booking / API20 Отрицательная цена"
+
+ 07.  AssertionError  Содержимое ответа
+                      expected false to be true
+                      at assertion:2 in test-script
+                      inside "Booking / API20 Отрицательная цена"
+
+ 08.  AssertionError  HTTP 400
+                      expected response to have status code 400 but got 200
+                      at assertion:0 in test-script
+                      inside "Booking / API22 Выезд до заезда"
+
+ 09.  AssertionError  Содержимое ответа
+                      expected false to be true
+                      at assertion:2 in test-script
+                      inside "Booking / API22 Выезд до заезда"
+
+ 10.  AssertionError  HTTP 400
+                      expected response to have status code 400 but got 200
+                      at assertion:0 in test-script
+                      inside "Booking / API23 Некорректная дата"
+
+ 11.  AssertionError  Содержимое ответа
+                      expected false to be true
+                      at assertion:2 in test-script
+                      inside "Booking / API23 Некорректная дата"

@@ -1,0 +1,789 @@
+{
+  "info": {
+    "name": "LabAPI_Maslennikov",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API01 Доступность",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ping",
+            "header": [],
+            "description": "Доступность. Входные данные — GET /ping, см. тело и заголовки запроса. Ожидается HTTP 201, проверка ответа — pm.response.text() === \"Created\"."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"bookingId\"); pm.environment.unset(\"token\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.text() === \"Created\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "API02 Получить токен",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Получить токен. Входные данные — POST /auth, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().token)).to.be.true);",
+                  "if (pm.response.code === 200) pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API03 Неверный пароль",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Неверный пароль. Входные данные — POST /auth, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().reason && !pm.response.json().token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"invalid\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().reason && !pm.response.json().token)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "API04 Создать бронь на 450",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Создать бронь на 450. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().booking.totalprice === 450 && Number.isInteger(pm.response.json().bookingid).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"bookingId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().booking.totalprice === 450 && Number.isInteger(pm.response.json().bookingid))).to.be.true);",
+                  "const id = pm.response.json().bookingid; if (Number.isInteger(id)) pm.environment.set(\"bookingId\", String(id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API05 Список по имени VTMasl",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking?firstname=VTMasl",
+            "header": [],
+            "description": "Список по имени VTMasl. Входные данные — GET /booking?firstname=VTMasl, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().some(x => String(x.bookingid) === pm.environment.get(\"bookingId\"))."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().some(x => String(x.bookingid) === pm.environment.get(\"bookingId\")))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API06 Прочитать бронь",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Прочитать бронь. Входные данные — GET /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().firstname === \"VTMasl\" && pm.response.json().totalprice === 450."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().firstname === \"VTMasl\" && pm.response.json().totalprice === 450)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API07 Без токена",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Без токена. Входные данные — PATCH /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 403, проверка ответа — pm.response.text() === \"Forbidden\".",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalprice\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.text() === \"Forbidden\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API08 Неверный токен",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token=invalid"
+              }
+            ],
+            "description": "Неверный токен. Входные данные — PATCH /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 403, проверка ответа — pm.response.text() === \"Forbidden\".",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalprice\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.text() === \"Forbidden\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API09 Заменить бронь, цена 620",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "description": "Заменить бронь, цена 620. Входные данные — PUT /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().totalprice === 620.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 620,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().totalprice === 620)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API10 Изменить Tea на Coffee",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "description": "Изменить Tea на Coffee. Входные данные — PATCH /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().additionalneeds === \"Coffee\" && pm.response.json().totalprice === 620.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"additionalneeds\": \"Coffee\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().additionalneeds === \"Coffee\" && pm.response.json().totalprice === 620)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API11 Удалить созданную бронь",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "description": "Удалить созданную бронь. Входные данные — DELETE /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 201, проверка ответа — pm.response.text().length > 0."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.text().length > 0)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API12 Проверить удаление",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Проверить удаление. Входные данные — GET /booking/{{bookingId}}, см. тело и заголовки запроса. Ожидается HTTP 404, проверка ответа — pm.response.text() === \"Not Found\"."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "if (!pm.environment.get(\"bookingId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.text() === \"Not Found\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API13 Несуществующий ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/999999999",
+            "header": [],
+            "description": "Несуществующий ID. Входные данные — GET /booking/999999999, см. тело и заголовки запроса. Ожидается HTTP 404, проверка ответа — pm.response.text().length > 0."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.text().length > 0)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API14 Незакрытый JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Незакрытый JSON. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API15 Цена строкой",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Цена строкой. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": \"abc\",\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API16 Нет обязательных полей",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Нет обязательных полей. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API17 Пустые имя и фамилия",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Пустые имя и фамилия. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"\",\n  \"lastname\": \"\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API18 Имя 1001 символ",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Имя 1001 символ. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().booking.firstname === JSON.parse(pm.request.body.raw).firstname && pm.response.json().booking.totalprice === JSON.parse(pm.request.body.raw).totalprice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().booking.firstname === JSON.parse(pm.request.body.raw).firstname && pm.response.json().booking.totalprice === JSON.parse(pm.request.body.raw).totalprice)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API19 Нулевая цена",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Нулевая цена. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().booking.firstname === JSON.parse(pm.request.body.raw).firstname && pm.response.json().booking.totalprice === JSON.parse(pm.request.body.raw).totalprice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 0,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().booking.firstname === JSON.parse(pm.request.body.raw).firstname && pm.response.json().booking.totalprice === JSON.parse(pm.request.body.raw).totalprice)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API20 Отрицательная цена",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Отрицательная цена. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": -1,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API21 Цена 1000000000",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Цена 1000000000. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 200, проверка ответа — pm.response.json().booking.firstname === JSON.parse(pm.request.body.raw).firstname && pm.response.json().booking.totalprice === JSON.parse(pm.request.body.raw).totalprice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 1000000000,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-01\",\n    \"checkout\": \"2027-03-05\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(pm.response.json().booking.firstname === JSON.parse(pm.request.body.raw).firstname && pm.response.json().booking.totalprice === JSON.parse(pm.request.body.raw).totalprice)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API22 Выезд до заезда",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Выезд до заезда. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-05\",\n    \"checkout\": \"2027-03-01\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API23 Некорректная дата",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная дата. Входные данные — POST /booking, см. тело и заголовки запроса. Ожидается HTTP 400, проверка ответа — !pm.response.text().includes(\"bookingid\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"VTMasl\",\n  \"lastname\": \"Booker\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"bad\",\n    \"checkout\": \"2027-03-01\"\n  },\n  \"additionalneeds\": \"Tea\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Быстрее 2 с\", () => pm.expect(pm.response.responseTime).below(2000));",
+                  "pm.test(\"Содержимое ответа\", () => pm.expect(Boolean(!pm.response.text().includes(\"bookingid\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

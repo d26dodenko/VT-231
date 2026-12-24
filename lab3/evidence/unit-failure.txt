@@ -1,0 +1,33 @@
+All checks passed!
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/tmp.787cuSWz3h
+plugins: platformdirs-4.15.1, cov-7.1.0
+collected 9 items
+
+../../../../../../../../../tmp/tmp.787cuSWz3h/test_demo.py ......F..     [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_total[cart1-481] _____________________________
+
+cart = ['Пенал'], expected = 481
+
+    @pytest.mark.parametrize(
+        "cart, expected",
+        [([], 0), (["Пенал"], 481), (["Карандаш"] * 2, 140), (["Блокнот", "Пенал"], 800)],
+    )
+    def test_total(cart, expected):
+>       assert total(cart) == expected
+E       AssertionError: assert 480 == 481
+E        +  where 480 = total(['Пенал'])
+
+/tmp/tmp.787cuSWz3h/test_demo.py:25: AssertionError
+- generated xml file: lab3/unit.xml -
+=========================== short test summary info ============================
+FAILED ../../../../../../../../../tmp/tmp.787cuSWz3h/test_demo.py::test_total[cart1-481]
+========================= 1 failed, 8 passed in 0.19s ==========================
+unit: failed
+security: skipped
+integration: skipped
+e2e: skipped
+build: skipped

@@ -1,0 +1,11 @@
+................                                                         [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.10-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover
+-------------------------------------------
+shop.py      54      0     12      0   100%
+-------------------------------------------
+TOTAL        54      0     12      0   100%
+Required test coverage of 80% reached. Total coverage: 100.00%
+16 passed in 6.41s
