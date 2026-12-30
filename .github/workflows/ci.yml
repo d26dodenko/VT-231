@@ -1,0 +1,39 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [ main, "**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Bandit security check (critical blocks pipeline)
+        run: bandit -r validators.py pages tests -ll -ii
+      - name: Unit + integration tests with coverage gate 80%
+        run: pytest --cov=. --cov-fail-under=80
+
+  e2e:
+    needs: lint-and-unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: playwright install chromium
+      - name: Run E2E (skipped automatically if APP_URL unset)
+        run: pytest -m e2e --junitxml=reports/e2e.xml
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: reports/
