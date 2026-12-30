@@ -31,7 +31,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: playwright install chromium
       - name: Run E2E
-        run: pytest -m e2e --junitxml=reports/e2e.xml
+        run: pytest -m e2e --no-cov --junitxml=reports/e2e.xml
       - name: Upload report
         uses: actions/upload-artifact@v4
         with:
