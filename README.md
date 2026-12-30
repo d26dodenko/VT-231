@@ -1,28 +1,23 @@
 ﻿# Лабораторная работа № 3 — UI-автоматизация и CI/CD
 
-[![CI](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml/badge.svg?branch=opoku2468%2Flab3)](https://github.com/d26dodenko/VT-231/actions/workflows/ci.yml)
+[![CI](https://github.com/opoku2468/lab3-ui-cicd/actions/workflows/ci.yml/badge.svg)](https://github.com/opoku2468/lab3-ui-cicd/actions/workflows/ci.yml)
 
 ## Пирамида тестирования
 
-- **Unit (~60%)**: `validators.py` — email, price, password, total (11 тестов)
-- **Integration (~30%)**: `tests/test_integration_cart.py` — корзина и скидка (2 теста)
-- **E2E (~10%)**: `tests/test_e2e_shop.py` — Playwright + Page Object Model (3 сценария: регистрация, вход/выход, поиск → корзина → заказ)
-
-E2E запускаются только при заданной переменной `APP_URL` (стенд приложения). Если `APP_URL` не задан — они помечаются `skipped` и не валят CI.
+- **Unit** (~60%): валидаторы email, цены — быстрые, без браузера
+- **Integration** (~30%): API + БД, связка сервисов
+- **E2E** (~10%): Playwright — регистрация, вход, поиск, корзина, заказ, выход
 
 ## Запуск локально
 
     pip install -r requirements.txt
     playwright install chromium
     pytest -v
+    pre-commit install
 
-## Quality gates (GitHub Actions)
+## Quality gates
 
-- coverage < 80% → пайплайн падает (`--cov-fail-under=80`)
-- bandit critical/high → пайплайн падает (`-ll -ii`)
-- падение unit/integration блокирует E2E (`needs: lint-and-unit`)
-- branch protection: merge в `main` только при зелёном CI
-
-## Выводы
-
-Автоматизация встроена в CI/CD: быстрые unit-тесты и линтер идут на каждый push, integration — после сборки, E2E — перед релизом. Quality gates не дают смержить код с низким покрытием, уязвимостями или падающими тестами.
+- coverage < 80% → fail
+- bandit critical/high → fail
+- падение unit/integration → E2E skipped
+- branch protection: merge в main только при зелёном CI

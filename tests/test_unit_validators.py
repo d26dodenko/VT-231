@@ -1,4 +1,9 @@
-﻿from validators import validate_email, validate_price, validate_password, calculate_total
+﻿from validators import (
+    validate_email,
+    validate_price,
+    validate_password,
+    calculate_total,
+)
 
 def test_valid_email():
     assert validate_email("user@example.com")
@@ -23,6 +28,9 @@ def test_valid_password():
 
 def test_short_password():
     assert not validate_password("123")
+
+def test_invalid_password_none():
+    assert not validate_password(None)
 
 def test_calculate_total_empty():
     assert calculate_total([]) == 0.0

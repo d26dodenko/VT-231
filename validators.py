@@ -1,25 +1,42 @@
-﻿import re
+﻿from validators import (
+    validate_email,
+    validate_price,
+    validate_password,
+    calculate_total,
+)
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+def test_valid_email():
+    assert validate_email("user@example.com")
 
-def validate_email(email: str) -> bool:
-    if not isinstance(email, str):
-        return False
-    return bool(EMAIL_RE.match(email))
+def test_invalid_email_no_at():
+    assert not validate_email("userexample.com")
 
-def validate_price(price) -> bool:
-    try:
-        return float(price) > 0
-    except (TypeError, ValueError):
-        return False
+def test_invalid_email_none():
+    assert not validate_email(None)
 
-def validate_password(password: str) -> bool:
-    return isinstance(password, str) and len(password) >= 8
+def test_valid_price():
+    assert validate_price(10.5)
 
-def calculate_total(prices, discount=0.0) -> float:
-    if not prices:
-        return 0.0
-    total = sum(float(p) for p in prices)
-    if discount > 0:
-        total = total * (1 - discount)
-    return round(total, 2)
+def test_invalid_price_negative():
+    assert not validate_price(-5)
+
+def test_invalid_price_string():
+    assert not validate_price("abc")
+
+def test_valid_password():
+    assert validate_password("Passw0rd!")
+
+def test_short_password():
+    assert not validate_password("123")
+
+def test_invalid_password_none():
+    assert not validate_password(None)
+
+def test_calculate_total_empty():
+    assert calculate_total([]) == 0.0
+
+def test_calculate_total_sum():
+    assert calculate_total([10, 20, 30]) == 60.0
+
+def test_calculate_total_discount():
+    assert calculate_total([100, 50], 0.1) == 135.0

@@ -6,3 +6,11 @@ venv/
 .vscode/
 coverage.xml
 reports/
+
+.coverage
+coverage.xml
+reports/
+
+.coverage
+coverage.xml
+reports/
